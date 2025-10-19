@@ -1,0 +1,261 @@
+;;; persp-topics.el --- Create and use perspective topics.  -*- lexical-binding:t -*-
+
+;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
+;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
+;;
+;; Package-Requires: ((emacs "29.1") (perspective "1.0"))
+;; Keywords: convenience
+;; URL: https://codeberg.org/ZeniesQis/persp-topics.git.el
+;; Version: 0.1
+;; Separator: -
+
+;; This program is free software; you can redistribute it and/or modify
+;; it under the terms of the GNU General Public License as published by
+;; the Free Software Foundation, either version 3 of the License, or
+;; (at your option) any later version.
+
+;; This program is distributed in the hope that it will be useful,
+;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+;; GNU General Public License for more details.
+
+;; You should have received a copy of the GNU General Public License
+;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+;;; Commentary:
+;;;
+;;; This code was inspired by Xmonad topics. A topic there is a desktop
+;;; definiton. It has a name, a working directory and a list of things
+;;; that should be run there. The first time you go to that desktop
+;;; everything magically starts up. From then on, you get there the same
+;;; way, but if the desktop is not empty, nothing new happens.
+;;;
+;;; Persp-Topics are similar. They don't exist until you ask for them,
+;;; and when you do they start-up and configure themselves as you've
+;;; defined them. As long as the persp is alive it will just go back to
+;;; it. If you kill the persp then it will be recreated the next time
+;;; you ask for it.
+;;; 
+;;; This automates the creation of perpsectives a little bit. I had a few
+;;; generic functions I would use, but there was a litter of variants.
+;;; This replaces the need to create new functions, and makes them easier
+;;; to manage.
+;;;
+;;; Each topic has a name, path and list of spawn items. A spawn item is
+;;; a function or shell command, arguments, as well as 3 additional
+;;; functions. A prefix function, a split function and a move function
+;;; which occur in that order before the actual function is called with
+;;; any arguments it is given.
+;;;
+;;; This is a really simple tool. It could be combined with fancier things.
+;;; if you want. I like that it is simple. There is nothing to manage
+;;; other than the topic entries, and they do all I need so I don't need
+;;; to write code for each new topic I dream up. It would be easy to plug
+;;; in your own functions to do about anything. Have at it if you like.
+;;;
+;;; Arguments are not fancy for a shell command it's just a string of
+;;; whatever you want. For elisp functions it gets more complicated and
+;;; I didn't worry about it. so far all I want them for is to do a
+;;; find-file or Dired which is just a single string argument.
+;;;
+;;; The topics are easy to make, and there is a make-default function
+;;; that takes a name and a directory and creates a two window
+;;; perspective with a Dired and a find-file on README.org.
+;;;
+;;; There might be a better design for this, but this was easy. I like
+;;; the readability of the keywords which make it clear what everything
+;;; is supposed to be doing.
+;;;
+;;; The prefix, split and move functions could easily be misused for
+;;; otherthings, and of course you could write your own functions which
+;;; do all sorts of things. The idea was just to simplify the
+;;; specifications for these things and make it easy to select them.
+;;;
+;;; If you select one that already exists it will just take you there,
+;;; and if it doesn't exist yet it will create it.
+;;;
+;;; Choosing a topic is a simple select grid by name.
+;;; persp-topics-select-and-go.  This uses another Xmonad inspired Emacs Package
+;;; called select-grid.
+;;;
+;;; If you prefer select-lists then use persp-topics-select-and-go-list.
+;;;
+;;; There is an additional function for rrepo that allows rrepo to use
+;;; Topics. It will try to look up a topic with the path to the repo's
+;;; install path. If it finds it, rrepo will use that Topic. If it
+;;; doesn't find a matching topic it uses the default generic Topic.
+;;; Using the repo's install-id and path.
+;;;
+;;; Code:
+
+(defvar persp-topics nil
+  "A list of perspective topics for the use of creating perspectives.")
+
+(defvar persp-topics-make-default-fn persp-topics-make-default-topic
+  "A function to create an on the go topic definition from
+a template. The function should take a name and directory as
+arguments, and create a list which is topic configuration entry
+with those values.")
+
+(require 'perspective)
+(require 'select-grid)
+(require 'rrepo)
+(require 'popper)
+(require 'map)
+
+(setq persp-topics 
+      '(((:name . "test")
+         (:dir . "~/play")
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:shell . ls)
+                     (:args . "-lathp | head")
+                     (:split-fn . split-window-horizontally)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-vertically)))))))
+
+(defun persp-topics-rrepo-persp-this (&optional install-id)
+  "Open a perspective on the current rrepo installation record.
+Searches the known persp-topics using the installation path.
+If it finds a match it uses that topic. If there is no match
+it creates a temporary topic using the install-id and path.
+
+This default topic will try to open a README.org file and
+a Dired in the target directory, using the INSTALL-ID as
+the name for the perspective."
+  
+  (interactive)
+  (let* ((install-id (rrepo-get-id install-id))
+         (install-path (rrepo-installation-path install-id))
+         (topic (persp-topics-find :dir install-path)))
+    (if topic
+        (persp-topics-goto topic)
+      (persp-topics-goto
+       (persp-topics-make-default-topic
+        install-id install-path)))))
+
+(defun persp-topics-make-default-topic (name dir)
+  "Create a generic topic for temporary use.
+Use the given NAME and DIR to create a split frame
+perspective that loads a readme.org and Dired."
+  (list (cons :name name)
+        (cons :dir dir)
+        '(:spawn . (((:fn . find-file)
+                     (:args . "README.org"))
+                    ((:fn . dired)
+                     (:split-fn . split-window-right))))))
+
+(defun persp-topics-use-default (&optional name dir)
+  "Switch/create Perspective to NAME, Change to DIR directory.
+Open 3 windows then load the FILE if given."
+  (let ((name (or name (persp-switch name)))
+        (dir (or dir (read-directory-name "Default Directory: "))))
+    (funcall persp-topics-make-default-topic-fn name dir)))
+
+(defun persp-topics-find (key value)
+  "Find the first topic which has a matching KEY, VALUE pair."
+  (car
+   (delete nil
+           (mapcar #'(lambda (x)
+                       (if (equal (alist-get key x)
+                                  value)
+                           x nil))
+                   persp-topics))))
+
+(defun persp-topics-name-list ()
+  "Give a list of the known topic names."
+  (mapcar #'(lambda (x) (alist-get :name x))
+          persp-topics))
+
+(defun persp-topics-select ()
+  "Select a perspective topic from the list of known topics."
+  (let ((topic-name (completing-read
+                     "Select Topic: "
+                     (persp-topics-name-list)
+                     nil t)))
+    (persp-topics-find :name topic-name)))
+
+(defun persp-topics-select-and-go-list ()
+  "Select a topic and go to or create that perspective."
+  (interactive)
+  (persp-topics-goto (persp-topics-select)))
+
+(defun persp-topics-select-and-go ()
+  "Select a topic and go to or create that perspective."
+  (interactive)
+  (persp-topics-goto (select-grid-posframe (persp-topics-name-list))))
+
+(defun persp-topics-select-and-go-grid ()
+  "Select a topic and go to or create that perspective."
+  (interactive)
+  (persp-topics-goto (select-grid (persp-topics-name-list))))
+
+(defun persp-topics-goto (topic)
+  "Switch to, or create the perspective of the TOPIC given.
+Otherwise create a new perspective with the topic name in the topic
+dir,splitting the frame and spawning the functions according to the
+entries in the spawn list."
+  
+  (when topic
+    (let-alist topic
+      (if (gethash .:name (perspectives-hash))
+          (persp-switch .:name)
+
+        ;; otherwise create it.
+        (progn
+          (persp-switch .:name)
+          (if .:dir
+              (cd .:dir)
+            (cd (read-directory-name "Default Directory:")))
+          (persp-topics-spawn .:spawn .:name .:dir)
+          (persp-add-buffer "*Messages*"))))))
+
+(defun persp-topics-spawn (spawn-list name dir)
+  "Open spawn items in SPAWN-LIST with DIR according to their settings.
+NAME is used to construct the name of this perspective's scratch buffer
+which is automatcally created and use as the method of running all other
+functions in what is the perspectives current directory.
+\='default-directory\=' is also set to ensure shell commands also run in
+correct path."
+  (let ((default-directory dir))
+    (with-current-buffer (format "*scratch* (%s)" name)
+      (mapcar 'persp-topics-spawn-entry spawn-list))))
+
+(defun persp-topics-spawn-entry (spawn-entry)
+  "Spawn an entry and split the window and move as asked.
+Using the values of SPAWN-ENTRY.
+
+If defined, calls a prefix-fn, split-fn and move-fn in that order. These
+could obviously be abused. The intention is to use split-fn for
+split-window-???? functions, and the move-fn for windmove-????
+functions. The prefix can be what you want, and you can of course just
+write your own function to do whatever. I can't imagine what to use the
+prefix-fn for. But perhaps that will come.
+
+Do what you like the intention for their use is defined.
+
+Finally, based on the the values of :fn and :shell call the function with args or
+execute an async-shell command with args."
+  
+  (let-alist spawn-entry
+
+    (when .:prefix-fn (funcall .:prefix-fn))
+    (when .:split-fn (funcall .:split-fn))
+    (when .:move-fn (funcall .:move-fn))
+    
+    (cond
+     (.:fn
+      (if .:args
+          (funcall .:fn .:args)
+        (funcall .:fn)))
+     (.:shell
+      (async-shell-command (format "%s %s" .:shell .:args)))
+     (t (message "No fn or shell command set.")))))
+
+(defun persp-topics-list-names ()
+  "List the names of all the topics."
+  (map-values (map-keys persp-topics)))
+
+(provide 'persp-topics)
+;;; persp-topics.el ends here

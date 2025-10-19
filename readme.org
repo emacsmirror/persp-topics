@@ -1,0 +1,203 @@
+* Persp Topics -- Topics for Emacs.
+
+
+Persp topics is a convenience feature inspired by Xmonad topics.
+
+** Inspired by Xmonad
+
+An Xmonad topic is a desktop definiton. It has a name, a working
+directory and a list of things that should be run there. The first time
+you go to that desktop everything magically starts up. From then on, you
+get there the same way, but if the desktop is not empty, nothing new
+happens.
+
+Persp-Topics are similar. They don't exist until you ask for them,
+when you do they start-up and configure themselves as you've
+defined them. As long as the perspective is alive choosing the topic again
+will just go back to it. If you kill the perspective then it will be recreated
+the next time you ask for it.
+
+** My itch to be scratched
+
+Persp Topics automates the creation of perpsectives a little bit. I had a few
+generic functions I would use, but there was a litter of variants.
+It wasn't difficult, is was a bit messy. Some tiny change here or there
+to reuse what was practically an exact copy of the same function
+somewhere else. They slowly evolved to be more generic, but still,
+too many functions nearly all alike!
+
+Topics replaces the need to create new functions, and makes the
+creation and modifications of perspectives easier to manage.
+
+** What I wanted.
+
+Mostly all I ever wanted was to split some windows, open a file or two,
+run dired, eshell, or ielm or start up some other Repl. I wanted these things
+to all happen in the directory I've chosen for my working directory.
+Sometimes I want to run something in the shell. Or split some
+windows between Org and something else.
+
+Running Mu4e, or splitting a frame 4 ways for 4 different ERC channels
+is also pretty normal.  
+
+Persp topics is a very simple solution to all of these things. It's not
+fancy, and its simplicity certainly makes it open to abuse, beyond
+whatever I have imagined for it.  I think that is an asset.
+
+** What is a topic
+
+Each topic has a name, path and list of spawn items. A spawn item is
+a function or shell command, arguments, as well as 3 additional
+functions. A prefix function, a split function and a move function
+which occur in that order before the actual spawn function is called with
+any arguments it is given.  I could have just as easily named them
+function1, function2, and function3 and function4-with-args.
+
+But I found that I sometimes want to do something to start, I sometimes
+wanted to split the window, and then I often needed to move to one of
+the windows before actually running the thing I wanted. At least
+the names indicate a suggested use.
+
+*** An example or two.
+
+Here is what a topic definition looks like. =persp-topics= is just a list, and
+you can put whatever definitions you like in there. This is the default
+which is just a test topic to make sure things are working.
+
+#+begin_src emacs-lisp
+(setq persp-topics 
+      '(((:name . "test")
+         (:dir . "~/play")
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:shell . ls)
+                     (:args . "-lathp | head")
+                     (:split-fn . split-window-horizontally)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-vertically)))))))
+#+end_src
+
+I haven't been using this very long, but here are a few of my topics.
+
+#+begin_src emacs-lisp
+(setq persp-topics
+      '(((:name . "Emacs dev")
+         (:dir . "~/play/Emacsn/dev")
+         (:spawn . (((:fn . find-file)
+                     (:args . "README.org"))
+                    ((:fn . dired)
+                     (:args . ".")
+                     (:split-fn . split-window-right))
+                    ((:fn . ielm)
+                     (:split-fn . split-window-below))))
+        
+        ((:name . "Mail")
+         (:dir . "~/")
+         (:spawn . (((:fn . mu4e)))))
+        
+        ((:name . "Mastodon")
+         (:dir . "~/")
+         (:spawn . (((:fn . mastodon)
+                     (:split-fn . split-window-horizontally)))))))
+#+end_src
+
+
+** Simple tool, simple code.
+
+This is a really simple tool. It could be combined with fancier things.
+if you want. I like that it is simple. There is nothing to manage
+other than the topic entries, and they do all I need so I don't need
+to write code for each new topic I dream up. It would be easy to plug
+in your own functions to do about anything. Have at it if you like.
+
+Arguments are not fancy for a shell command it's just a string of
+whatever you want. The example above actually does a pipe into a head
+with no problems. For elisp functions it gets more complicated and I
+didn't worry about it. Spawn just does a *(funcall fn args)* I should
+maybe do an apply instead, but so far it's not important.
+
+I've only expected a =dired= or =find-file= on a single argument
+and this works fine for that.
+
+** A quick Topic in a pinch.
+
+Sometimes, you just want a new perspective on a directory and
+you want a dired on the directory and a find-file on the readme if
+there is one.  I use a default topic for times like these when I
+just want to explore and maybe build some repo I just cloned.
+
+The function =persp-topics-use-default= will prompt for a name
+and directory. To create the new topic it will call the function
+in =persp-topics-make-default-topic-fn= which is by default set to
+the function =persp-topics-make-default-topic=.   
+
+It will create a two window perspective with a Dired and a find-file
+on README.org. Hopefully README.org is what it's called...
+Thats on the todo list, automatically find the =readme= whatever
+it's called.
+
+** Rrepo integration.
+There is an additional function for rrepo that allows rrepo to use
+Topics. It will try to look up a topic with the path to the repo's
+install path. If it finds it, rrepo will use that Topic. If it
+doesn't find a matching topic it uses the default generic Topic.
+Using the repo's install-id and path.
+
+** Selecting a Topic.
+
+There are three ways to select a topic.
+
+Choosing a topic is a simple select grid by name.
+The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
+called =select-grid=.
+
+*** A list.
+
+This is business as usual.  The function =persp-topics-select-and-go-list=.
+will give a select list of the known topics. This is what you expect.
+
+*** A grid.
+
+=Select-grid= is another package that I had to write after this one.
+It also takes inspiration from Xmonad.
+Select grid is a  different sort of select list that gives the choices
+in a circular pattern around the focused center point of a grid.
+
+You can move and select an entry, and you may also give character
+input which will filter the grid down to just a few, one or no choices.
+Backspace brings the choices back.
+
+||Select Grid can be found [[https://codeberg,org/ZeniesQis/select-grid][here]].
+
+The function =persp-topics-select-and-go-grid= will give a buffer with a
+select-grid to make your selection.
+
+*** A grid in a posframe
+
+My favorite is the function =persp-topics-select-and-go= which will give
+a posframe with a select-grid to make your selection.  If you happen to run
+in a Terminal now and then, Select-Grid will pay attention and give
+you the grid buffer if you are in terminal mode.
+
+** Summary
+
+There might be a better design for this, but this was easy. I like
+the readability of the keywords which make it clear what everything
+is supposed to be doing.
+
+The prefix, split and move functions could easily be misused for
+other things, and of course you could write your own functions which
+do all sorts of things. The idea was just to simplify the
+specifications for perspectives and make it easy to select them.
+
+If you select one that already exists it will just take you there,
+and if it doesn't exist yet it will create it.
+
+** Contribitions accepted.
+
+If you have ideas about how to make this better, or some
+code you'd like to contribute I'm open to suggestions and new code.
+I hope this makes life easier and our code cleaner.
+
+Enjoy. Good code makes me smile.
