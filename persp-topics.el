@@ -181,17 +181,17 @@ Open 3 windows then load the FILE if given."
 (defun persp-topics-select-and-go-list ()
   "Select a topic and go to or create that perspective."
   (interactive)
-  (persp-topics-goto (persp-topics-select)))
+  (persp-topics-goto (persp-topics-find :name (persp-topics-select))))
 
 (defun persp-topics-select-and-go ()
   "Select a topic and go to or create that perspective."
   (interactive)
-  (persp-topics-goto (select-grid-posframe (persp-topics-name-list))))
+  (persp-topics-goto (persp-topics-find :name (select-grid-posframe (persp-topics-name-list)))))
 
 (defun persp-topics-select-and-go-grid ()
   "Select a topic and go to or create that perspective."
   (interactive)
-  (persp-topics-goto (select-grid (persp-topics-name-list))))
+  (persp-topics-goto (persp-topics-find :name (select-grid (persp-topics-name-list)))))
 
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC given.
