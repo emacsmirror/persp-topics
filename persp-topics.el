@@ -91,7 +91,7 @@
 (defvar persp-topics nil
   "A list of perspective topics for the use of creating perspectives.")
 
-(defvar persp-topics-make-default-fn persp-topics-make-default-topic
+(defvar persp-topics-make-default-fn 'persp-topics-make-default-topic
   "A function to create an on the go topic definition from
 a template. The function should take a name and directory as
 arguments, and create a list which is topic configuration entry
@@ -151,7 +151,7 @@ perspective that loads a readme.org and Dired."
 Open 3 windows then load the FILE if given."
   (let ((name (or name (persp-switch name)))
         (dir (or dir (read-directory-name "Default Directory: "))))
-    (funcall persp-topics-make-default-topic-fn name dir)))
+    (funcall persp-topics-make-default-fn name dir)))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
