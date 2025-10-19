@@ -144,14 +144,16 @@ perspective that loads a readme.org and Dired."
         '(:spawn . (((:fn . find-file)
                      (:args . "README.org"))
                     ((:fn . dired)
+                     (:args . ".")
                      (:split-fn . split-window-right))))))
 
 (defun persp-topics-use-default (&optional name dir)
   "Switch/create Perspective to NAME, Change to DIR directory.
 Open 3 windows then load the FILE if given."
-  (let ((name (or name (persp-switch name)))
+  (interactive)
+  (let ((name (or name (read-no-blanks-input "Perspective Name: ")))
         (dir (or dir (read-directory-name "Default Directory: "))))
-    (funcall persp-topics-make-default-fn name dir)))
+    (persp-topics-goto (funcall persp-topics-make-default-fn name dir))))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
