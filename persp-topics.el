@@ -47,7 +47,11 @@
 ;;; which occur in that order before the actual function is called with
 ;;; any arguments it is given.
 ;;;
-;;; This is a really simple tool. It could be combined with fancier things.
+;;; There is also a list of spawn-templates which can be shared by topics.
+;;; Instead of specifying :spawn items, specify a :spawn-template.
+;;;    (:spawn-template . <name of template>)
+;;;
+;;;;;; This is a really simple tool. It could be combined with fancier things.
 ;;; if you want. I like that it is simple. There is nothing to manage
 ;;; other than the topic entries, and they do all I need so I don't need
 ;;; to write code for each new topic I dream up. It would be easy to plug
@@ -72,14 +76,17 @@
 ;;; specifications for these things and make it easy to select them.
 ;;;
 ;;; If you select one that already exists it will just take you there,
-;;; and if it doesn't exist yet it will create it.
+;;; and if it doesn't exist yet then it will create it.
 ;;;
 ;;; Choosing a topic is a simple select grid by name.
 ;;; persp-topics-select-and-go.  This uses another Xmonad inspired Emacs Package
 ;;; called select-grid.
 ;;;
-;;; If you prefer select-lists then use persp-topics-select-and-go-list.
+;;; Setting the variable persp-topics-select-fn allows you to choose between
+;;; select-grid, select-grid-posframe and persp-topics-select-list which is
+;;; simple a completing-read select list that we are all accustemed to..
 ;;;
+;;; If you have Rrepo, 
 ;;; There is an additional function for rrepo that allows rrepo to use
 ;;; Topics. It will try to look up a topic with the path to the repo's
 ;;; install path. If it finds it, rrepo will use that Topic. If it
@@ -90,8 +97,6 @@
 
 (require 'perspective)
 (require 'select-grid)
-(require 'rrepo)
-(require 'popper)
 (require 'map)
 
 (defvar persp-topics nil
@@ -122,8 +127,7 @@ The befault is \='select-grid-posframe\='. The other choices are
                      (:split-fn . split-window-vertically)))))))
 
 (setq persp-topics-spawn-templates
-      '(
-        ((:name . readme-org-dired)
+      '(((:name . readme-org-dired)
          (((:fn . find-file)
            (:args . "README.org"))
           ((:fn . dired)
@@ -186,26 +190,28 @@ The befault is \='select-grid-posframe\='. The other choices are
           ((:fn . eshell)
            (:split-fn . split-window-vertically))))))
 
-(defun persp-topics-rrepo-persp-this (&optional install-id)
-  "Open a perspective on the current rrepo installation record.
+;; if rrepo is installed create this nice function.
+(when (require 'rrepo nil 'noerror)
+
+  (defun persp-topics-rrepo-persp-this (&optional install-id)
+    "Open a perspective on the current rrepo installation record.
 Searches the known persp-topics using the installation path.
 If it finds a match it uses that topic. If there is no match
 it creates a quick topic using the install-id and path."
-  (interactive)
-  (let* ((install-id (rrepo-get-id install-id))
-         (install-path (rrepo-installation-path install-id))
-         (topic (persp-topics-find :dir install-path)))
-    (if topic
-        (persp-topics-goto topic)
-      (persp-topics-quick-topic  install-id install-path))))
+    (interactive)
+    (let* ((install-id (rrepo-get-id install-id))
+           (install-path (rrepo-installation-path install-id))
+           (topic (persp-topics-find :dir install-path)))
+      (if topic
+          (persp-topics-goto topic)
+        (persp-topics-quick-topic  install-id install-path)))))
 
 (defun persp-topics-select (items)
   "A central select function for a list of ITEMS.
-Uses the function defined in persp-topics-select-fn to prompt for a selection of an
-item.
-
-Reasonable chocies are select-grid-posframe, select-grid, and persp-topics-select-list.
-The last will give the usuall \='completing-read\=' select list."
+Uses the function defined in persp-topics-select-fn to prompt for a
+selection of an item. Reasonable chocies are select-grid-posframe,
+select-grid, and persp-topics-select-list. The last will give the usual
+\='completing-read\=' select list."
   (funcall persp-topics-select-fn items))
 
 (defun persp-topics-select-list ()
@@ -218,8 +224,7 @@ The last will give the usuall \='completing-read\=' select list."
 
 (defun persp-topics-make-default-topic (name dir template)
   "Create a generic topic for temporary use.
-Use the given NAME and DIR to create a split frame
-perspective that loads a readme.org and Dired."
+Use the given NAME and DIR and TEMPLATE to create a perspective."
   (list (cons :name name)
         (cons :dir dir)
         (cons :spawn-template template)))
@@ -229,14 +234,16 @@ perspective that loads a readme.org and Dired."
   (persp-topics-select (map-values (map-keys persp-topics-spawn-templates))))
 
 (defun persp-topics-quick-topic (&optional name dir template)
-  "Switch/create Perspective to NAME, Change to DIR directory.
-Open 3 windows then load the FILE if given."
+  "Switch/create Perspective with NAME.
+On creation use DIR as the working directory.
+TEMPLATE indicates the Spawn template to use.
+All parameters will be prompted for if not given."
   (interactive)
   (let ((name (or name (read-no-blanks-input "Perspective Name: ")))
         (dir (or dir (read-directory-name "Default Directory: ")))
         (template (or template (persp-topics-select-template))))
     (when (and name dir template)
-      (persp-topics-goto (funcall persp-topics-make-default-fn name dir template)))))
+      (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
@@ -269,7 +276,7 @@ Open 3 windows then load the FILE if given."
     nil))
 
 (defun persp-topics-get-spawn-template (name)
-  "Find the spawn template by name or provide a default."
+  "Find the spawn template by NAME."
   (cadar
    (delete nil
            (mapcar (apply-partially 'persp-topics-find-template :name name)
@@ -279,7 +286,7 @@ Open 3 windows then load the FILE if given."
   "Switch to, or create the perspective of the TOPIC given.
 Otherwise create a new perspective with the topic name in the topic
 dir,splitting the frame and spawning the functions according to the
-entries in the spawn list."
+entries in the spawn list or the spawn-template if given."
 
   (when topic
     (let-alist topic
@@ -325,8 +332,8 @@ prefix-fn for. But perhaps that will come.
 
 Do what you like the intention for their use is defined.
 
-Finally, based on the the values of :fn and :shell call the function with args or
-execute an async-shell command with args."
+Finally, based on the the values of :fn and :shell call the function
+with args or execute an async-shell command with args."
   
   (let-alist spawn-entry
 
