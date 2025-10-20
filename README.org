@@ -58,15 +58,32 @@ wanted to split the window, and then I often needed to move to one of
 the windows before actually running the thing I wanted. At least
 the names indicate a suggested use.
 
+*** Spawn Templates
+
+I just added this, because I had to. It was such an obvious thing to do,
+I couldn't avoid it.
+
+The spawn section of many configurations is exactly the same. For Elisp
+projects I mostly want a =Dired= and an =ielm= buffer. For an Emacs config,
+I want =Dired= and =README.org=. For a less Emacs oriented project I
+probably want README.md.
+
 *** An example or two.
 
-Here is what a topic definition looks like. =persp-topics= is just a list, and
+Here are two exaples of what a topic definition looks like. =persp-topics= is just a list, and
 you can put whatever definitions you like in there. This is the default
 which is just a test topic to make sure things are working.
 
+The first uses a spawn-template, the second is the original and more explicit way
+of defining a topic. Both templates do exactly the same thing.
+
 #+begin_src emacs-lisp
-(setq persp-topics 
-      '(((:name . "test")
+(setq persp-topics
+      '(((:name . "test-with-template")
+         (:dir . "~/play")
+         (:spawn-template . test))
+
+        ((:name . "test")
          (:dir . "~/play")
          (:spawn . (((:fn . dired)
                      (:args . "."))
@@ -78,9 +95,29 @@ which is just a test topic to make sure things are working.
                      (:split-fn . split-window-vertically)))))))
 #+end_src
 
-I haven't been using this very long, but here are a few of my topics.
+A =spawn-template= is simply the spawn section with a =:name= keyword.
+Here is the test template which you can see is exactly the same as the one
+used in the =test= topic above.
 
 #+begin_src emacs-lisp
+((:name . test)
+         (((:fn . dired)
+           (:args . "."))
+          ((:shell . ls)
+           (:args . "-lathp | head")
+           (:split-fn . split-window-horizontally)
+           (:move-fn . windmove-right))
+          ((:fn . eshell)
+           (:split-fn . split-window-vertically))))
+#+end_src
+
+Templates are set in the variable =persp-topics-spawn-templates=.
+There are several templates already defined, mostly copied from the more generic parts
+of my own topic configurations which I have not yet switched to using templates.
+
+I haven't been using this very long, but here are a few of my topics.
+
+,#+begin_src emacs-lisp
 (setq persp-topics
       '(((:name . "Emacs dev")
          (:dir . "~/play/Emacsn/dev")
@@ -100,6 +137,59 @@ I haven't been using this very long, but here are a few of my topics.
          (:dir . "~/")
          (:spawn . (((:fn . mastodon)
                      (:split-fn . split-window-horizontally)))))))
+#+end_src
+
+** Getting started.
+
+To start, put persp-topics in your load-path.  You've already seen what topics and spawn
+templates look like, so here you can make your own, or do as you wish.
+
+If you want to keep the default spawn templates just append them to your own
+so yours show up first in the selection lists.
+
+#+begin_src emacs-lisp
+(require 'persp-topics)
+
+;; optionally change the selection method.
+;; The default is select-grid-posframe.
+
+;; (setq persp-topics-select-fn 'persp-topics-select-list)
+;; (setq persp-topics-select-fn 'select-grid)
+;; (setq persp-topics-select-fn 'select-grid-posframe)
+#+end_src
+
+Define some topics and put them in =persp-topics=
+
+#+begin_src emacs-lisp
+(setq persp-topics
+      '(((:name . "test-with-template")
+         (:dir . "~/play")
+         (:spawn-template . test))
+
+        ((:name . "test")
+         (:dir . "~/play")
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:shell . ls)
+                     (:args . "-lathp | head")
+                     (:split-fn . split-window-horizontally)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-vertically)))))))
+
+(setq persp-topics-spawn-templates
+      (append
+       '(((:name . my-new spawn-template)
+         (((:fn . find-file)
+           (:args . "README.org"))
+          ((:fn . dired)
+           (:args . ".")
+           (:split-fn . split-window-right)))))
+
+         persp-topics-spawn-templates)
+    
+    ;; your spawn-templates go here.
+  )
 #+end_src
 
 
@@ -122,27 +212,23 @@ and this works fine for that.
 
 ** A quick Topic in a pinch.
 
-Sometimes, you just want a new perspective on a directory and
+Frequently you just want a new perspective on a directory and
 you want a dired on the directory and a find-file on the readme if
-there is one.  I use a default topic for times like these when I
-just want to explore and maybe build some repo I just cloned.
+there is one.  In the list of topic choices there is always a choice
+called =Quick=.  Choosing Quick will allow to specify a name,
+a directory and to choose a spawn template.
 
-The function =persp-topics-use-default= will prompt for a name
-and directory. To create the new topic it will call the function
-in =persp-topics-make-default-topic-fn= which is by default set to
-the function =persp-topics-make-default-topic=.   
-
-It will create a two window perspective with a Dired and a find-file
-on README.org. Hopefully README.org is what it's called...
-Thats on the todo list, automatically find the =readme= whatever
-it's called.
+This allows you to easily get a perspective on the *git clone* you
+just did, or do some other thing, while keeping your perspectives
+organized.
 
 ** Rrepo integration.
 There is an additional function for rrepo that allows rrepo to use
 Topics. It will try to look up a topic with the path to the repo's
 install path. If it finds it, rrepo will use that Topic. If it
-doesn't find a matching topic it uses the default generic Topic.
-Using the repo's install-id and path.
+doesn't find a matching topic it uses the Quick topic path 
+using the repo's install-id and path so all you need to do is
+choose a spawn template.
 
 ** Selecting a Topic.
 
@@ -150,11 +236,19 @@ There are three ways to select a topic.
 
 Choosing a topic is a simple select grid by name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
-called =select-grid=.
+called =select-grid=.  This is chosen by default, but the variable =persp-topics-select-fn= can
+be set to any of these functions depending upon the behavior you would like to have.
+The usual select list, select-grid in a buffer or select-grid in a posframe.
+
+This also applies to choosing templates, or any other select list persp-topics may
+need to present. simply set =persp-topics-select-fn= to one of the following as you wish.
+
+The default is =select-grid-posframe= which defaults to good behavior if using TUI instead
+of GUI Emacs.
 
 *** A list.
 
-This is business as usual.  The function =persp-topics-select-and-go-list=.
+This is business as usual.  The function =persp-topics-select-list=.
 will give a select list of the known topics. This is what you expect.
 
 *** A grid.
@@ -170,12 +264,12 @@ Backspace brings the choices back.
 
 ||Select Grid can be found [[https://codeberg,org/ZeniesQis/select-grid][here]].
 
-The function =persp-topics-select-and-go-grid= will give a buffer with a
+The function =select-grid= will give a buffer with a
 select-grid to make your selection.
 
 *** A grid in a posframe
 
-My favorite is the function =persp-topics-select-and-go= which will give
+My favorite is the function =select-grid-posframe= which will give
 a posframe with a select-grid to make your selection.  If you happen to run
 in a Terminal now and then, Select-Grid will pay attention and give
 you the grid buffer if you are in terminal mode.

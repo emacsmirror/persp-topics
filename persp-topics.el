@@ -88,23 +88,29 @@
 ;;;
 ;;; Code:
 
-(defvar persp-topics nil
-  "A list of perspective topics for the use of creating perspectives.")
-
-(defvar persp-topics-make-default-fn 'persp-topics-make-default-topic
-  "A function to create an on the go topic definition from
-a template. The function should take a name and directory as
-arguments, and create a list which is topic configuration entry
-with those values.")
-
 (require 'perspective)
 (require 'select-grid)
 (require 'rrepo)
 (require 'popper)
 (require 'map)
 
-(setq persp-topics 
-      '(((:name . "test")
+(defvar persp-topics nil
+  "A list of perspective topics for the use of creating perspectives.")
+
+(defvar persp-topics-spawn-templates nil
+  "A list of spawn templates for common window and applications.")
+
+(defvar persp-topics-select-fn 'select-grid-posframe
+  "The function used to present choices for Persp-topics.
+The befault is \='select-grid-posframe\='. The other choices are
+\='select-grid\=', and \='persp-topics-select-list\='.")
+
+(setq persp-topics
+      '(((:name . "test-with-template")
+         (:dir . "~/play")
+         (:spawn-template . test))
+
+        ((:name . "test")
          (:dir . "~/play")
          (:spawn . (((:fn . dired)
                      (:args . "."))
@@ -115,45 +121,122 @@ with those values.")
                     ((:fn . eshell)
                      (:split-fn . split-window-vertically)))))))
 
+(setq persp-topics-spawn-templates
+      '(
+        ((:name . readme-org-dired)
+         (((:fn . find-file)
+           (:args . "README.org"))
+          ((:fn . dired)
+           (:args . ".")
+           (:split-fn . split-window-right))))
+        
+        ((:name . readme-md-dired)
+         (((:fn . find-file)
+           (:args . "README.md"))
+          ((:fn . dired)
+           (:args . ".")
+           (:split-fn . split-window-right))))
+        
+        ((:name . readme-dired-ielm)
+         (((:fn . find-file)
+           (:args . "README.org"))
+          ((:fn . dired)
+           (:args . ".")
+           (:split-fn . split-window-right))
+          ((:fn . ielm)
+           (:split-fn . split-window-below))))
+        
+        ((:name . dired-eshell)
+         (((:fn . dired)
+           (:args . "."))
+          ((:fn . eshell)
+           (:split-fn . split-window-right))))
+
+        ((:name . dired-ielm)
+         (((:fn . dired)
+           (:args . "."))
+          ((:fn . eshell)
+           (:split-fn . split-window-right))))
+        
+        ((:name . dired-magit)
+         (((:fn . dired)
+           (:args . "."))
+          ((:fn . magit-status)
+           (:args . ".")
+           (:split-fn . split-window-right))))
+        
+        ((:name . Mu4e)
+         (((:fn . mu4e))))
+        
+        ((:name . Mastodon)
+         (((:fn . mastodon)
+           (:split-fn . split-window-horizontally))))
+
+        ((:name . Elfeed)
+         (((:fn . elfeed)
+           (:split-fn . split-window-horizontally))))
+        
+        ((:name . test)
+         (((:fn . dired)
+           (:args . "."))
+          ((:shell . ls)
+           (:args . "-lathp | head")
+           (:split-fn . split-window-horizontally)
+           (:move-fn . windmove-right))
+          ((:fn . eshell)
+           (:split-fn . split-window-vertically))))))
+
 (defun persp-topics-rrepo-persp-this (&optional install-id)
   "Open a perspective on the current rrepo installation record.
 Searches the known persp-topics using the installation path.
 If it finds a match it uses that topic. If there is no match
-it creates a temporary topic using the install-id and path.
-
-This default topic will try to open a README.org file and
-a Dired in the target directory, using the INSTALL-ID as
-the name for the perspective."
-  
+it creates a quick topic using the install-id and path."
   (interactive)
   (let* ((install-id (rrepo-get-id install-id))
          (install-path (rrepo-installation-path install-id))
          (topic (persp-topics-find :dir install-path)))
     (if topic
         (persp-topics-goto topic)
-      (persp-topics-goto
-       (persp-topics-make-default-topic
-        install-id install-path)))))
+      (persp-topics-quick-topic  install-id install-path))))
 
-(defun persp-topics-make-default-topic (name dir)
+(defun persp-topics-select (items)
+  "A central select function for a list of ITEMS.
+Uses the function defined in persp-topics-select-fn to prompt for a selection of an
+item.
+
+Reasonable chocies are select-grid-posframe, select-grid, and persp-topics-select-list.
+The last will give the usuall \='completing-read\=' select list."
+  (funcall persp-topics-select-fn items))
+
+(defun persp-topics-select-list ()
+  "Select a perspective topic from the list of known topics."
+  (let ((topic-name (completing-read
+                     "Select: "
+                     (persp-topics-name-list)
+                     nil t)))
+    (persp-topics-find :name topic-name)))
+
+(defun persp-topics-make-default-topic (name dir template)
   "Create a generic topic for temporary use.
 Use the given NAME and DIR to create a split frame
 perspective that loads a readme.org and Dired."
   (list (cons :name name)
         (cons :dir dir)
-        '(:spawn . (((:fn . find-file)
-                     (:args . "README.org"))
-                    ((:fn . dired)
-                     (:args . ".")
-                     (:split-fn . split-window-right))))))
+        (cons :spawn-template template)))
 
-(defun persp-topics-use-default (&optional name dir)
+(defun persp-topics-select-template ()
+  "Give a selection of spawn templates to choose from."
+  (persp-topics-select (map-values (map-keys persp-topics-spawn-templates))))
+
+(defun persp-topics-quick-topic (&optional name dir template)
   "Switch/create Perspective to NAME, Change to DIR directory.
 Open 3 windows then load the FILE if given."
   (interactive)
   (let ((name (or name (read-no-blanks-input "Perspective Name: ")))
-        (dir (or dir (read-directory-name "Default Directory: "))))
-    (persp-topics-goto (funcall persp-topics-make-default-fn name dir))))
+        (dir (or dir (read-directory-name "Default Directory: ")))
+        (template (or template (persp-topics-select-template))))
+    (when (and name dir template)
+      (persp-topics-goto (funcall persp-topics-make-default-fn name dir template)))))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
@@ -170,53 +253,53 @@ Open 3 windows then load the FILE if given."
   (mapcar #'(lambda (x) (alist-get :name x))
           persp-topics))
 
-(defun persp-topics-select ()
-  "Select a perspective topic from the list of known topics."
-  (let ((topic-name (completing-read
-                     "Select Topic: "
-                     (persp-topics-name-list)
-                     nil t)))
-    (persp-topics-find :name topic-name)))
-
-(defun persp-topics-select-and-go-list ()
-  "Select a topic and go to or create that perspective."
-  (interactive)
-  (let ((choice (persp-topics-select)))
-    (when choice
-      (persp-topics-goto (persp-topics-find :name (persp-topics-select))))))
-
 (defun persp-topics-select-and-go ()
   "Select a topic and go to or create that perspective."
   (interactive)
-  (let ((choice (select-grid-posframe (persp-topics-name-list))))
+  (let ((choice (persp-topics-select (append (persp-topics-name-list) '(Quick)))))
     (when choice
-      (persp-topics-goto (persp-topics-find :name choice)))))
+      (if (eq choice 'Quick)
+          (persp-topics-quick-topic)
+        (persp-topics-goto (persp-topics-find :name choice))))))
 
-(defun persp-topics-select-and-go-grid ()
-  "Select a topic and go to or create that perspective."
-  (interactive)
-  (let ((choice (select-grid (persp-topics-name-list))))
-    (when choice
-      (persp-topics-goto (persp-topics-find :name choice)))))
+(defun persp-topics-find-template (keyword value an-alist)
+  "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
+  (if (eq (alist-get keyword an-alist) value)
+      an-alist
+    nil))
+
+(defun persp-topics-get-spawn-template (name)
+  "Find the spawn template by name or provide a default."
+  (cadar
+   (delete nil
+           (mapcar (apply-partially 'persp-topics-find-template :name name)
+                   persp-topics-spawn-templates))))
 
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC given.
 Otherwise create a new perspective with the topic name in the topic
 dir,splitting the frame and spawning the functions according to the
 entries in the spawn list."
-  
-  (let-alist topic
-    (if (gethash .:name (perspectives-hash))
-        (persp-switch .:name)
 
-      ;; otherwise create it.
-      (progn
-        (persp-switch .:name)
-        (if .:dir
-            (cd .:dir)
-          (cd (read-directory-name "Default Directory:")))
-        (persp-topics-spawn .:spawn .:name .:dir)
-        (persp-add-buffer "*Messages*")))))
+  (when topic
+    (let-alist topic
+      (if (gethash .:name (perspectives-hash))
+          (persp-switch .:name)
+
+        ;; otherwise create it.
+        (progn
+          (persp-switch .:name)
+          (let ((dir (or .:dir
+                         (read-directory-name "Default Directory:")))
+                (spawn-list (or .:spawn
+                                (persp-topics-get-spawn-template .:spawn-template))))
+            
+            ;; change the default directory for current buffer The current
+            ;; buffer should be this perspective's Scratch buffer.
+            (cd dir)
+            ;; spawn the things.
+            (persp-topics-spawn spawn-list .:name dir)
+            (persp-add-buffer "*Messages*")))))))
 
 (defun persp-topics-spawn (spawn-list name dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.
