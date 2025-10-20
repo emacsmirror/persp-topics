@@ -205,19 +205,18 @@ Otherwise create a new perspective with the topic name in the topic
 dir,splitting the frame and spawning the functions according to the
 entries in the spawn list."
   
-  (when topic
-    (let-alist topic
-      (if (gethash .:name (perspectives-hash))
-          (persp-switch .:name)
+  (let-alist topic
+    (if (gethash .:name (perspectives-hash))
+        (persp-switch .:name)
 
-        ;; otherwise create it.
-        (progn
-          (persp-switch .:name)
-          (if .:dir
-              (cd .:dir)
-            (cd (read-directory-name "Default Directory:")))
-          (persp-topics-spawn .:spawn .:name .:dir)
-          (persp-add-buffer "*Messages*"))))))
+      ;; otherwise create it.
+      (progn
+        (persp-switch .:name)
+        (if .:dir
+            (cd .:dir)
+          (cd (read-directory-name "Default Directory:")))
+        (persp-topics-spawn .:spawn .:name .:dir)
+        (persp-add-buffer "*Messages*")))))
 
 (defun persp-topics-spawn (spawn-list name dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.
