@@ -105,6 +105,7 @@
 (require 'grid-select)
 (require 'map)
 
+
 (defvar persp-topics nil
   "A list of perspective topics for the use of creating perspectives.")
 
@@ -290,9 +291,9 @@ All parameters will be prompted for if not given."
                      (persp-topics-match-dir-v-fn value)
                    (persp-topics-match-kv-fn key value))))
     
-    (->> (mapcar comp-fn persp-topics)
-         (delete nil)
-         car)))
+    (thread-last (mapcar comp-fn persp-topics)
+                 (delete nil)
+                 car)))
 
 (defun persp-topics-name-list ()
   "Give a list of the known topic names."
