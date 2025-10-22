@@ -334,7 +334,6 @@ entries in the spawn list or the spawn-template if given."
       (if (gethash .:name (perspectives-hash))
           (persp-switch .:name)
 
-        (message "goto spawn-template %s" .:spawn-template)
         ;; otherwise create it.
         (progn
           (persp-switch .:name)
@@ -357,7 +356,6 @@ which is automatcally created and use as the method of running all other
 functions in what is the perspectives current directory.
 \='default-directory\=' is also set to ensure shell commands also run in
 correct path."
-  (message "spawn list %s" spawn-list)
   (let ((default-directory dir))
     (with-current-buffer (format "*scratch* (%s)" name)
       (mapcar 'persp-topics-spawn-entry spawn-list))))
