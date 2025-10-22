@@ -80,10 +80,10 @@
 ;;;
 ;;; Choosing a topic is a simple select grid by name.
 ;;; persp-topics-select-and-go.  This uses another Xmonad inspired Emacs Package
-;;; called select-grid.
+;;; called grid-select.
 ;;;
 ;;; Setting the variable persp-topics-select-fn allows you to choose between
-;;; select-grid, select-grid-posframe and persp-topics-select-list which is
+;;; grid-selecct and persp-topics-select-list which is
 ;;; simple a completing-read select list that we are all accustemed to..
 ;;;
 ;;; If you have Rrepo, 
@@ -96,7 +96,7 @@
 ;;; Code:
 
 (require 'perspective)
-(require 'select-grid)
+(require 'grid-select)
 (require 'map)
 
 (defvar persp-topics nil
@@ -105,10 +105,9 @@
 (defvar persp-topics-spawn-templates nil
   "A list of spawn templates for common window and applications.")
 
-(defvar persp-topics-select-fn 'select-grid-posframe
+(defvar persp-topics-select-fn 'grid-select
   "The function used to present choices for Persp-topics.
-The befault is \='select-grid-posframe\='. The other choices are
-\='select-grid\=', and \='persp-topics-select-list\='.")
+The default is \='select-grid\='the other choice is \='persp-topics-select-list\='.")
 
 (setq persp-topics
       '(((:name . "test-with-template")
@@ -208,10 +207,9 @@ it creates a quick topic using the install-id and path."
 
 (defun persp-topics-select (items)
   "A central select function for a list of ITEMS.
-Uses the function defined in persp-topics-select-fn to prompt for a
-selection of an item. Reasonable chocies are select-grid-posframe,
-select-grid, and persp-topics-select-list. The last will give the usual
-\='completing-read\=' select list."
+Uses the function defined in persp-topics-select-fn to prompt for a selection of an
+item. Reasonable chocies are, grid-select, and persp-topics-select-list. The last
+will give the usual \='completing-read\=' select list."
   (funcall persp-topics-select-fn items))
 
 (defun persp-topics-select-list ()
