@@ -86,12 +86,12 @@
 ;;; grid-selecct and persp-topics-select-list which is
 ;;; simple a completing-read select list that we are all accustemed to..
 ;;;
-;;; If you have Rrepo, 
-;;; There is an additional function for rrepo that allows rrepo to use
-;;; Topics. It will try to look up a topic with the path to the repo's
-;;; install path. If it finds it, rrepo will use that Topic. If it
-;;; doesn't find a matching topic it uses the default generic Topic.
-;;; Using the repo's install-id and path.
+;;; If you have Rrepo installed then there is an additional function for
+;;; rrepo that allows rrepo to use Topics. It will try to look up a
+;;; topic with the path to the repo's install path. If it finds it,
+;;; rrepo will use that Topic. If it doesn't find a matching topic it
+;;; uses the default generic Topic. Using the repo's install-id and
+;;; path.
 ;;;
 ;;; Code:
 
@@ -301,7 +301,7 @@ All parameters will be prompted for if not given."
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
   (alist-get :spawn
-    (caar 
+    (caar
      (delete nil
              (mapcar (apply-partially 'persp-topics-find-template :name name)
                      persp-topics-spawn-templates)))))
