@@ -47,25 +47,31 @@
 ;;; which occur in that order before the actual function is called with
 ;;; any arguments it is given.
 ;;;
-;;; There is also a list of spawn-templates which can be shared by topics.
-;;; Instead of specifying :spawn items, specify a :spawn-template.
-;;;    (:spawn-template . <name of template>)
+;;; There is also a list of spawn-templates which can be shared by
+;;; topics. Instead of specifying :spawn items within each topic
+;;; definition, specify a :spawn-template name. (:spawn-template . <name of
+;;; template>)  A spawn template is as simple as a the spawn section of
+;;; a topic with a name.
+;;;
+;;; The spawn templates enable another feature, Quick Topics. A Quick
+;;; Topic is generated without a definition, on the spot. It only needs a
+;;; name, a directory, and a Spawn template chocie. This makes it easy
+;;; to create a perspective on the random thing you just cloned, or some
+;;; birectory that you haven't gotten around to adding to your topics
+;;; list.
 ;;;
 ;;;;;; This is a really simple tool. It could be combined with fancier things.
-;;; if you want. I like that it is simple. There is nothing to manage
+;;; I like that it is simple. There is nothing to manage
 ;;; other than the topic entries, and they do all I need so I don't need
 ;;; to write code for each new topic I dream up. It would be easy to plug
 ;;; in your own functions to do about anything. Have at it if you like.
 ;;;
 ;;; Arguments are not fancy for a shell command it's just a string of
 ;;; whatever you want. For elisp functions it gets more complicated and
-;;; I didn't worry about it. so far all I want them for is to do a
+;;; I didn't worry about it. So far all I want them for is to do a
 ;;; find-file or Dired which is just a single string argument.
 ;;;
-;;; The topics are easy to make, and there is a make-default function
-;;; that takes a name and a directory and creates a two window
-;;; perspective with a Dired and a find-file on README.org.
-;;;
+;;; 
 ;;; There might be a better design for this, but this was easy. I like
 ;;; the readability of the keywords which make it clear what everything
 ;;; is supposed to be doing.
@@ -90,8 +96,8 @@
 ;;; rrepo that allows rrepo to use Topics. It will try to look up a
 ;;; topic with the path to the repo's install path. If it finds it,
 ;;; rrepo will use that Topic. If it doesn't find a matching topic it
-;;; uses the default generic Topic. Using the repo's install-id and
-;;; path.
+;;; uses the Quick Topic, Filling in the name and path with the repo's
+;;; install-id and path. It is only necessary to choose a spawn-template.
 ;;;
 ;;; Code:
 
@@ -209,6 +215,7 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
            (:split-fn . split-window-vertically))))))
 
 ;; if rrepo is installed create this nice function.
+;; Assign it to p in Rrepos mode-maps.
 (when (require 'rrepo nil 'noerror)
 
   (defun persp-topics-rrepo-persp-this (&optional install-id)
@@ -263,26 +270,29 @@ All parameters will be prompted for if not given."
     (when (and name dir template)
       (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
 
-(defun persp-topics-find-dir (value)
-  "Find the first topic which has a matching KEY, VALUE pair."
-  (car
-   (delete nil
-           (mapcar #'(lambda (x)
-                       (if (equal (expand-file-name
-                                   (alist-get :dir x))
-                                  value)
-                           x nil))
-                   persp-topics))))
+(defun persp-topics-match-dir-v-fn (value)
+  "Create a lambda function for comparison of an alist's :dir VALUE."
+  #'(lambda (x)
+      (if (equal (expand-file-name (alist-get :dir x))
+                 value)
+          x nil)))
+
+(defun persp-topics-match-kv-fn (key value)
+  "Create a lambda function for comparison of an alist's KEY, VALUE."
+  #'(lambda (x)
+      (if (equal (alist-get key x)
+                 value)
+          x nil)))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
-  (car
-   (delete nil
-           (mapcar #'(lambda (x)
-                       (if (equal (alist-get key x)
-                                  value)
-                           x nil))
-                   persp-topics))))
+  (let ((comp-fn (if (eq key :dir)
+                     (persp-topics-match-dir-v-fn value)
+                   (persp-topics-match-kv-fn key value))))
+    
+    (->> (mapcar comp-fn persp-topics)
+         (delete nil)
+         car)))
 
 (defun persp-topics-name-list ()
   "Give a list of the known topic names."
