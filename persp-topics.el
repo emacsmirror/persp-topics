@@ -219,7 +219,7 @@ it creates a quick topic using the install-id and path."
     (interactive)
     (let* ((install-id (rrepo-get-id install-id))
            (install-path (rrepo-installation-path install-id))
-           (topic (persp-topics-find :dir install-path)))
+           (topic (persp-topics-find-dir install-path)))
       (if topic
           (persp-topics-goto topic)
         (persp-topics-quick-topic  install-id install-path)))))
@@ -262,6 +262,17 @@ All parameters will be prompted for if not given."
                       (persp-topics-select-template))))
     (when (and name dir template)
       (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
+
+(defun persp-topics-find-dir (value)
+  "Find the first topic which has a matching KEY, VALUE pair."
+  (car
+   (delete nil
+           (mapcar #'(lambda (x)
+                       (if (equal (expand-file-name
+                                   (alist-get :dir x))
+                                  value)
+                           x nil))
+                   persp-topics))))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
@@ -306,7 +317,7 @@ All parameters will be prompted for if not given."
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
   (alist-get :spawn
-    (caar
+    (car
      (delete nil
              (mapcar (apply-partially 'persp-topics-find-template :name name)
                      persp-topics-spawn-templates)))))
@@ -322,6 +333,7 @@ entries in the spawn list or the spawn-template if given."
       (if (gethash .:name (perspectives-hash))
           (persp-switch .:name)
 
+        (message "goto spawn-template %s" .:spawn-template)
         ;; otherwise create it.
         (progn
           (persp-switch .:name)
@@ -329,7 +341,7 @@ entries in the spawn list or the spawn-template if given."
                          (read-directory-name "Default Directory:")))
                 (spawn-list (or .:spawn
                                 (persp-topics-get-spawn-template .:spawn-template))))
-            
+
             ;; change the default directory for current buffer The current
             ;; buffer should be this perspective's Scratch buffer.
             (cd dir)
@@ -344,6 +356,7 @@ which is automatcally created and use as the method of running all other
 functions in what is the perspectives current directory.
 \='default-directory\=' is also set to ensure shell commands also run in
 correct path."
+  (message "spawn list %s" spawn-list)
   (let ((default-directory dir))
     (with-current-buffer (format "*scratch* (%s)" name)
       (mapcar 'persp-topics-spawn-entry spawn-list))))
