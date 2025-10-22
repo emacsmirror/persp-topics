@@ -316,11 +316,12 @@ All parameters will be prompted for if not given."
 
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
-  (alist-get :spawn
-    (car
-     (delete nil
-             (mapcar (apply-partially 'persp-topics-find-template :name name)
-                     persp-topics-spawn-templates)))))
+  (car
+   (alist-get :spawn
+     (car
+      (delete nil
+              (mapcar (apply-partially 'persp-topics-find-template :name name)
+                      persp-topics-spawn-templates))))))
 
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC given.
