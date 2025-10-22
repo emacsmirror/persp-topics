@@ -96,19 +96,33 @@ of defining a topic. Both templates do exactly the same thing.
 #+end_src
 
 A =spawn-template= is simply the spawn section with a =:name= keyword.
+An additional keyword =:quick= designates a template for use in the creation of
+a one-off quick topic.  This keeps the quick template choices to a minimum while
+also allowing the spawn template list to be as large as wished for.
+
 Here is the test template which you can see is exactly the same as the one
 used in the =test= topic above.
 
 #+begin_src emacs-lisp
 ((:name . test)
-         (((:fn . dired)
+ (:quick t)
+ (:spawn (((:fn . dired)
            (:args . "."))
           ((:shell . ls)
            (:args . "-lathp | head")
            (:split-fn . split-window-horizontally)
            (:move-fn . windmove-right))
           ((:fn . eshell)
-           (:split-fn . split-window-vertically))))
+           (:split-fn . split-window-vertically)))))
+
+((:name . Emms)
+ (:spawn . (((:fn . emms-ext-start-music-daemon))
+            ((:fn . emms-browser)
+             (:split-fn . split-window-right))
+            ((:fn . emms-playlist-mode-go)
+             (:split-fn . split-window-right))
+            ((:fn . emms-lock-queue)))))
+
 #+end_src
 
 Templates are set in the variable =persp-topics-spawn-templates=.
@@ -117,7 +131,7 @@ of my own topic configurations which I have not yet switched to using templates.
 
 I haven't been using this very long, but here are a few of my topics.
 
-,#+begin_src emacs-lisp
+#+begin_src emacs-lisp
 (setq persp-topics
       '(((:name . "Emacs dev")
          (:dir . "~/play/Emacsn/dev")
@@ -128,15 +142,20 @@ I haven't been using this very long, but here are a few of my topics.
                      (:split-fn . split-window-right))
                     ((:fn . ielm)
                      (:split-fn . split-window-below))))
-        
-        ((:name . "Mail")
-         (:dir . "~/")
-         (:spawn . (((:fn . mu4e)))))
-        
-        ((:name . "Mastodon")
-         (:dir . "~/")
-         (:spawn . (((:fn . mastodon)
-                     (:split-fn . split-window-horizontally)))))))
+         
+         ((:name . "Mail")
+          (:dir . "~/")
+          (:spawn . (((:fn . mu4e)))))
+         
+         ((:name . "Mastodon")
+          (:dir . "~/")
+          (:spawn . (((:fn . mastodon)
+                      (:split-fn . split-window-horizontally)))))
+
+         ((:name . "Music")
+          (:dir . "/home/Music")
+          (:spawn-template . Emms)))))
+
 #+end_src
 
 ** Getting started.
@@ -151,11 +170,10 @@ so yours show up first in the selection lists.
 (require 'persp-topics)
 
 ;; optionally change the selection method.
-;; The default is select-grid-posframe.
+;; The default is grid-select.
 
 ;; (setq persp-topics-select-fn 'persp-topics-select-list)
-;; (setq persp-topics-select-fn 'select-grid)
-;; (setq persp-topics-select-fn 'select-grid-posframe)
+;; (setq persp-topics-select-fn 'grid-select)
 #+end_src
 
 Define some topics and put them in =persp-topics=
@@ -180,16 +198,13 @@ Define some topics and put them in =persp-topics=
 (setq persp-topics-spawn-templates
       (append
        '(((:name . my-new spawn-template)
-         (((:fn . find-file)
-           (:args . "README.org"))
-          ((:fn . dired)
-           (:args . ".")
-           (:split-fn . split-window-right)))))
+          (:spawn . (((:fn . find-file)
+                      (:args . "README.org"))
+                     ((:fn . dired)
+                      (:args . ".")
+                      (:split-fn . split-window-right))))))
 
-         persp-topics-spawn-templates)
-    
-    ;; your spawn-templates go here.
-  )
+       persp-topics-spawn-templates))
 #+end_src
 
 
@@ -236,15 +251,12 @@ There are three ways to select a topic.
 
 Choosing a topic is a simple select grid by name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
-called =select-grid=.  This is chosen by default, but the variable =persp-topics-select-fn= can
+called =grid-select=.  This is chosen by default, but the variable =persp-topics-select-fn= can
 be set to any of these functions depending upon the behavior you would like to have.
-The usual select list, select-grid in a buffer or select-grid in a posframe.
+The usual select list, grid-select in a buffer or in posframe.
 
 This also applies to choosing templates, or any other select list persp-topics may
 need to present. simply set =persp-topics-select-fn= to one of the following as you wish.
-
-The default is =select-grid-posframe= which defaults to good behavior if using TUI instead
-of GUI Emacs.
 
 *** A list.
 
@@ -253,7 +265,7 @@ will give a select list of the known topics. This is what you expect.
 
 *** A grid.
 
-=Select-grid= is another package that I had to write after this one.
+=Grid-select= is another package that I had to write after this one.
 It also takes inspiration from Xmonad.
 Select grid is a  different sort of select list that gives the choices
 in a circular pattern around the focused center point of a grid.
@@ -262,16 +274,16 @@ You can move and select an entry, and you may also give character
 input which will filter the grid down to just a few, one or no choices.
 Backspace brings the choices back.
 
-||Select Grid can be found [[https://codeberg,org/ZeniesQis/select-grid][here]].
+||Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
 
-The function =select-grid= will give a buffer with a
-select-grid to make your selection.
+The function =grid-select= will give a buffer with a
+selection grid to make your selection.
 
 *** A grid in a posframe
 
-My favorite is the function =select-grid-posframe= which will give
-a posframe with a select-grid to make your selection.  If you happen to run
-in a Terminal now and then, Select-Grid will pay attention and give
+My favorite is the function =grid-select= which will give
+a posframe by default with a grid-select to make your selection.  If you happen to run
+in a Terminal now and then, Grid-select will pay attention and give
 you the grid buffer if you are in terminal mode.
 
 ** Summary
@@ -286,7 +298,8 @@ do all sorts of things. The idea was just to simplify the
 specifications for perspectives and make it easy to select them.
 
 If you select one that already exists it will just take you there,
-and if it doesn't exist yet it will create it.
+and if it doesn't exist yet it will create it. It's super fast and
+really nice to use.
 
 ** Contribitions accepted.
 
@@ -295,3 +308,5 @@ code you'd like to contribute I'm open to suggestions and new code.
 I hope this makes life easier and our code cleaner.
 
 Enjoy. Good code makes me smile.
+
+Zenie

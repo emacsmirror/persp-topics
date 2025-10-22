@@ -127,57 +127,71 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
 
 (setq persp-topics-spawn-templates
       '(((:name . readme-org-dired)
-         (((:fn . find-file)
-           (:args . "README.org"))
-          ((:fn . dired)
-           (:args . ".")
-           (:split-fn . split-window-right))))
+         (:quick . t)
+         (:spawn . (((:fn . find-file)
+                     (:args . "README.org"))
+                    ((:fn . dired)
+                     (:args . ".")
+                     (:split-fn . split-window-right)))))
         
         ((:name . readme-md-dired)
-         (((:fn . find-file)
-           (:args . "README.md"))
-          ((:fn . dired)
-           (:args . ".")
-           (:split-fn . split-window-right))))
+         (:quick . t)
+         (:spawn . (((:fn . find-file)
+                     (:args . "README.md"))
+                    ((:fn . dired)
+                     (:args . ".")
+                     (:split-fn . split-window-right)))))
         
         ((:name . readme-dired-ielm)
-         (((:fn . find-file)
-           (:args . "README.org"))
-          ((:fn . dired)
-           (:args . ".")
-           (:split-fn . split-window-right))
-          ((:fn . ielm)
-           (:split-fn . split-window-below))))
+         (:quick . t)
+         (:spawn (((:fn . find-file)
+                   (:args . "README.org"))
+                  ((:fn . dired)
+                   (:args . ".")
+                   (:split-fn . split-window-right))
+                  ((:fn . ielm)
+                   (:split-fn . split-window-below)))))
         
         ((:name . dired-eshell)
-         (((:fn . dired)
-           (:args . "."))
-          ((:fn . eshell)
-           (:split-fn . split-window-right))))
+         (:quick . t)
+         (:spawn (((:fn . dired)
+                   (:args . "."))
+                  ((:fn . eshell)
+                   (:split-fn . split-window-right)))))
 
         ((:name . dired-ielm)
-         (((:fn . dired)
-           (:args . "."))
-          ((:fn . eshell)
-           (:split-fn . split-window-right))))
+         (:quick . t)
+         (:spawn (((:fn . dired)
+                   (:args . "."))
+                  ((:fn . ielm)
+                   (:split-fn . split-window-right)))))
         
         ((:name . dired-magit)
-         (((:fn . dired)
-           (:args . "."))
-          ((:fn . magit-status)
-           (:args . ".")
-           (:split-fn . split-window-right))))
+         (:quick . t)
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:fn . magit-status)
+                     (:args . ".")
+                     (:split-fn . split-window-right)))))
         
         ((:name . Mu4e)
-         (((:fn . mu4e))))
+         (:spawn . (((:fn . mu4e)))))
         
         ((:name . Mastodon)
-         (((:fn . mastodon)
-           (:split-fn . split-window-horizontally))))
+         (:spawn . (((:fn . mastodon)
+                     (:split-fn . split-window-horizontally)))))
 
         ((:name . Elfeed)
-         (((:fn . elfeed)
-           (:split-fn . split-window-horizontally))))
+         (:spawn . (((:fn . elfeed)
+                     (:split-fn . split-window-horizontally)))))
+        
+        ((:name . Emms)
+         (:spawn . (((:fn . emms-ext-start-music-daemon))
+                    ((:fn . emms-browser)
+                     (:split-fn . split-window-right))
+                    ((:fn . emms-playlist-mode-go)
+                     (:split-fn . split-window-right))
+                    ((:fn . emms-lock-queue)))))
         
         ((:name . test)
          (((:fn . dired)
@@ -220,16 +234,16 @@ will give the usual \='completing-read\=' select list."
                      nil t)))
     (persp-topics-find :name topic-name)))
 
-(defun persp-topics-make-default-topic (name dir template)
+(defun persp-topics-make-default-topic (name dir template-name)
   "Create a generic topic for temporary use.
-Use the given NAME and DIR and TEMPLATE to create a perspective."
+Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
   (list (cons :name name)
         (cons :dir dir)
-        (cons :spawn-template template)))
+        (cons :spawn-template template-name)))
 
 (defun persp-topics-select-template ()
   "Give a selection of spawn templates to choose from."
-  (persp-topics-select (map-values (map-keys persp-topics-spawn-templates))))
+  (persp-topics-select (persp-topics-quick-template-names)))
 
 (defun persp-topics-quick-topic (&optional name dir template)
   "Switch/create Perspective with NAME.
@@ -239,7 +253,8 @@ All parameters will be prompted for if not given."
   (interactive)
   (let ((name (or name (read-no-blanks-input "Perspective Name: ")))
         (dir (or dir (read-directory-name "Default Directory: ")))
-        (template (or template (persp-topics-select-template))))
+        (template (or template
+                      (persp-topics-select-template))))
     (when (and name dir template)
       (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
 
@@ -273,12 +288,23 @@ All parameters will be prompted for if not given."
       an-alist
     nil))
 
+(defun persp-topics-quick-template-names ()
+  "Give a list of the spawn templates disignated as quick."
+  (map-values (map-keys (persp-topics-quick-templates))))
+
+(defun persp-topics-quick-templates ()
+  "Give a list of quick the templates."
+  (delete nil
+          (mapcar (apply-partially 'persp-topics-find-template :quick t)
+                  persp-topics-spawn-templates)))
+
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
-  (cadar
-   (delete nil
-           (mapcar (apply-partially 'persp-topics-find-template :name name)
-                   persp-topics-spawn-templates))))
+  (alist-get :spawn
+    (caar 
+     (delete nil
+             (mapcar (apply-partially 'persp-topics-find-template :name name)
+                     persp-topics-spawn-templates)))))
 
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC given.
