@@ -5,7 +5,7 @@ Persp topics is a convenience feature inspired by Xmonad topics.
 
 ** Inspired by Xmonad
 
-An Xmonad topic is a desktop definiton. It has a name, a working
+An Xmonad topic is a desktop definition. It has a name, a working
 directory and a list of things that should be run there. The first time
 you go to that desktop everything magically starts up. From then on, you
 get there the same way, but if the desktop is not empty, nothing new
@@ -47,7 +47,7 @@ whatever I have imagined for it.  I think that is an asset.
 ** What is a topic
 
 Each topic has a name, path and list of spawn items. A spawn item is
-a function or shell command, arguments, as well as 3 additional
+a function or shell command, it's arguments, as well as 3 additional
 functions. A prefix function, a split function and a move function
 which occur in that order before the actual spawn function is called with
 any arguments it is given.  I could have just as easily named them
@@ -101,7 +101,8 @@ a one-off quick topic.  This keeps the quick template choices to a minimum while
 also allowing the spawn template list to be as large as wished for.
 
 Here is the test template which you can see is exactly the same as the one
-used in the =test= topic above.
+used in the =test= topic above.  I'm quite happy with my =Emms= template, this translated
+directly from a function which I will never need to look at again.
 
 #+begin_src emacs-lisp
 ((:name . test)
@@ -230,7 +231,7 @@ and this works fine for that.
 Frequently you just want a new perspective on a directory and
 you want a dired on the directory and a find-file on the readme if
 there is one.  In the list of topic choices there is always a choice
-called =Quick=.  Choosing Quick will allow to specify a name,
+called =Quick=.  Choosing Quick will allow you to specify a name,
 a directory and to choose a spawn template.
 
 This allows you to easily get a perspective on the *git clone* you
@@ -252,16 +253,17 @@ There are three ways to select a topic.
 Choosing a topic is a simple select grid by name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
 called =grid-select=.  This is chosen by default, but the variable =persp-topics-select-fn= can
-be set to any of these functions depending upon the behavior you would like to have.
+be set to either of these functions depending upon the behavior you would like to have.
 The usual select list, grid-select in a buffer or in posframe.
 
 This also applies to choosing templates, or any other select list persp-topics may
-need to present. simply set =persp-topics-select-fn= to one of the following as you wish.
+need to present. Simply set =persp-topics-select-fn= to either of the following.
 
 *** A list.
 
-This is business as usual.  The function =persp-topics-select-list=.
-will give a select list of the known topics. This is what you expect.
+This is business as usual. A completing-read with a select list. The
+function =persp-topics-select-list= will give a select list of the known
+topics. This is what you expect.
 
 *** A grid.
 
@@ -272,19 +274,10 @@ in a circular pattern around the focused center point of a grid.
 
 You can move and select an entry, and you may also give character
 input which will filter the grid down to just a few, one or no choices.
-Backspace brings the choices back.
+Backspace brings the choices back.  Grid select can be configured
+to appear in a buffer or in a =Posframe=.
 
 ||Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
-
-The function =grid-select= will give a buffer with a
-selection grid to make your selection.
-
-*** A grid in a posframe
-
-My favorite is the function =grid-select= which will give
-a posframe by default with a grid-select to make your selection.  If you happen to run
-in a Terminal now and then, Grid-select will pay attention and give
-you the grid buffer if you are in terminal mode.
 
 ** Summary
 
@@ -295,7 +288,8 @@ is supposed to be doing.
 The prefix, split and move functions could easily be misused for
 other things, and of course you could write your own functions which
 do all sorts of things. The idea was just to simplify the
-specifications for perspectives and make it easy to select them.
+specifications for perspectives and make it easy to select
+and create them.
 
 If you select one that already exists it will just take you there,
 and if it doesn't exist yet it will create it. It's super fast and
