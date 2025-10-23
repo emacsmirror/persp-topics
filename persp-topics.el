@@ -279,7 +279,7 @@ default is used.")
                      (:args . ".")
                      (:split-fn . split-window-right)))))
         
-        ((:name . readme-dired-ielm)
+        ((:name . emacs-dev)
          (:quick . t)
          (:spawn (((:fn . find-file)
                    (:args . "README.org"))
