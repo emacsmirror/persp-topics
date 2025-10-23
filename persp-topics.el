@@ -129,12 +129,12 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
 (defvar persp-topics-gs-current-face 'persp-topics-current-face
   "The font for the current cell in the select grid." )
 
-(defvar persp-topics-gs-empty-face 'persp-topics-empty-face
+(defvar persp-topics-gs-empty-face persp-topics-empty-face
   "The font for the empty cells in the select grid.")
 
 (defface persp-topics-current-face
-  '((((background dark)) (:background "#224422"
-                          :foreground "#CC7711"
+  '((((background dark)) (:background "#445566"
+                          :foreground "#CCAA99"
                           :weight extra-bold
                           :height 1.4))
     (t                   (:background "goldenrod")))
@@ -147,7 +147,7 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
      :background "#ddddff"
      :height 1.4)
     (((class color) (min-colors 88) (background dark))
-     :background "#114422"
+     :background "#332233"
      :foreground "wheat"   ;;"#99BBAA"
      :height 1.4))
   "Face (Larger) used for cell values in Grid-select."
@@ -284,11 +284,11 @@ will give the usual \='completing-read\=' select list."
 
 (defun persp-topics-grid-select (items)
   "Use grid-select for selecting a perspective topic"
-  (grid-select (persp-topics-name-list)
+  (grid-select items
                persp-topics-gs-column-width
-               'persp-topics-gs-grid-face
-               'persp-topics-gs-current-face
-               'persp-topics-gs-empty-face))
+               persp-topics-gs-grid-face
+               persp-topics-gs-current-face
+               persp-topics-gs-empty-face))
 
 (defun persp-topics-select-list (items)
   "Select a perspective topic from the list of known topics."
