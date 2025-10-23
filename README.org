@@ -208,6 +208,20 @@ Define some topics and put them in =persp-topics=
        persp-topics-spawn-templates))
 #+end_src
 
+** Font Faces
+
+When using grid-select it is likely you will want to change the faces used to render the grid. This can be done by setting the gs-???-face variables.  The column width may also be changed.
+
+The following faces are provide by persp-topics. Setting them to nil will cause the
+select-grid default to take affect.
+
+#+begin-src emacs-lisp
+(setq persp-topics-gs-column-width nil)
+
+(setq persp-topics-gs-grid-face 'persp-topics-grid-face)
+(setq persp-topics-gs-current-face 'persp-topics-current-face)
+(setq persp-topics-gs-empty-face 'persp-topics-empty-face)
+#+END_SRC
 
 ** Simple tool, simple code.
 
