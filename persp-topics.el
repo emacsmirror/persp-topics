@@ -92,9 +92,13 @@
 ;;; persp-topics-grid-selecct and persp-topics-select-list which is
 ;;; simple a completing-read select list that we are all accustemed to..
 ;;;
-;;; If using grid-select the fonts and column width desired for grid
-;;; select can be set to the variables persp-topics-gs-grid-face, persp-topics-gs-current-face,
-;;; and persp-topics-gs-empty-face, persp-topics-gs-column-width.
+;;; Changing the fonts and column width desired for the topics grid
+;;; select can be set to the variables persp-topics-ts-grid-face, persp-topics-ts-current-face,
+;;; and persp-topics-ts-empty-face, persp-topics-ts-column-width.
+;;;
+;;; Changing the fonts and column width desired for the Persp-switch
+;;; grid select can be set to the variables persp-topics-ps-grid-face,
+;;; persp-topics-ps-current-face, and persp-topics-ps-empty-face, persp-topics-ps-column-width.
 ;;;
 ;;; If you have Rrepo installed then there is an additional function for
 ;;; rrepo that allows rrepo to use Topics. It will try to look up a
@@ -120,17 +124,36 @@
   "The function used to present choices for Persp-topics.
 The default is \='select-grid\='the other choice is \='persp-topics-select-list\='.")
 
-(defvar persp-topics-gs-column-width nil
+;; Topics grid-select settings
+(defvar persp-topics-ts-column-width nil
   "Column width for grid-select. If nil, the grid-select default is used.")
 
-(defvar persp-topics-gs-grid-face 'persp-topics-grid-face
+(defvar persp-topics-ts-grid-face 'persp-topics-grid-face
   "The font for the grid select grid.")
 
-(defvar persp-topics-gs-current-face 'persp-topics-current-face
+(defvar persp-topics-ts-current-face 'persp-topics-current-face
   "The font for the current cell in the select grid." )
 
-(defvar persp-topics-gs-empty-face 'persp-topics-empty-face
+(defvar persp-topics-ts-empty-face 'persp-topics-empty-face
   "The font for the empty cells in the select grid.")
+
+;; Persp-Switch grid-select settings
+(defvar persp-topics-ps-column-width 18
+  "Column width for the persp-switch grid-select. If nil, the grid-select
+default is used.")
+
+(defvar persp-topics-ps-grid-face 'persp-topics-grid-face2
+  "The font for the grid persp-switchselect grid.")
+
+(defvar persp-topics-ps-current-face 'persp-topics-current-face2
+  "The font for the current cell in the persp-switch select grid." )
+
+(defvar persp-topics-ps-empty-face 'persp-topics-empty-face2
+  "The font for the empty cells in the persp-switch select grid.")
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Faces
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defface persp-topics-current-face
   '((((background dark)) (:background "#445566"
@@ -158,6 +181,38 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
   "Face (Larger) for the empty cells in Grid-select."
   :group 'persp-topics)
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defface persp-topics-current-face2
+  '((((background dark)) (:background "#555532325555"
+                          :foreground "MediumAquamarine"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "MediumAquamarine")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'persp-topics)
+
+(defface persp-topics-grid-face2
+  '((default :foreground "blue3")
+    (((class color) (min-colors 88) (background light))
+     :background "#ddddff"
+     :height 1.4)
+    (((class color) (min-colors 88) (background dark))
+     :background "#331144"
+     :foreground "wheat"   ;;"#99BBAA"
+     :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'persp-topics)
+
+(defface persp-topics-empty-face2
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'persp-topics)
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Topic Definitions
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (setq persp-topics
       '(((:name . "test-with-template")
@@ -174,6 +229,10 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
                      (:move-fn . windmove-right))
                     ((:fn . eshell)
                      (:split-fn . split-window-vertically)))))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Spawn Template Definitions
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (setq persp-topics-spawn-templates
       '(((:name . readme-org-dired)
@@ -258,6 +317,11 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
           ((:fn . eshell)
            (:split-fn . split-window-vertically))))))
 
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; For Rrepo keeping it here for now
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
 ;; if rrepo is installed create this nice function.
 ;; Assign it to p in Rrepos mode-maps.
 (when (require 'rrepo nil 'noerror)
@@ -275,20 +339,58 @@ it creates a quick topic using the install-id and path."
           (persp-topics-goto topic)
         (persp-topics-quick-topic  install-id install-path)))))
 
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Interactive functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun persp-topics-select-and-go ()
+  "Select a topic and go to or create that perspective."
+  (interactive)
+  (let ((choice (persp-topics-select (append (persp-topics-name-list) '(Quick)))))
+    (when choice
+      (if (eq choice 'Quick)
+          (persp-topics-quick-topic)
+        (persp-topics-goto (persp-topics-find :name choice))))))
+
+(defun persp-topics-persp-switch ()
+  "The same as persp-switch but with grid-select."
+  (interactive)
+  (let ((name (grid-select (persp-names) persp-topics-ps-column-width
+                           persp-topics-ps-grid-face persp-topics-ps-current-face persp-topics-ps-empty-face) ))
+    (when name
+      (persp-switch name))))
+
+(defun persp-topics-persp-switch+ ()
+  "The same as persp-switch but with Topics and Quick choices.
+Easy to select a topic and go, or create a new quick topic."
+  (interactive)
+  (let* ((names (append (persp-names) '(Topics! Quick!)))
+         (name (grid-select names persp-topics-ps-column-width
+                            persp-topics-ps-grid-face persp-topics-ps-current-face persp-topics-ps-empty-face)) )
+    (when name
+      (cond
+       ((eq name 'Topics!) (persp-topics-select-and-go))
+       ((eq name 'Quick!) (persp-topics-quick-topic))
+       (t (persp-switch name))))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Input functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
 (defun persp-topics-select (items)
   "A central select function for a list of ITEMS.
-Uses the function defined in persp-topics-select-fn to prompt for a selection of an
-item. Reasonable chocies are, grid-select, and persp-topics-select-list. The last
-will give the usual \='completing-read\=' select list."
+Uses the function defined in persp-topics-select-fn to prompt for a selection
+of an item. Reasonable chocies are, grid-select, and persp-topics-select-list.
+The last will give the usual \='completing-read\=' select list."
   (funcall persp-topics-select-fn items))
 
 (defun persp-topics-grid-select (items)
   "Use grid-select for selecting a perspective topic"
   (grid-select items
-               persp-topics-gs-column-width
-               persp-topics-gs-grid-face
-               persp-topics-gs-current-face
-               persp-topics-gs-empty-face))
+               persp-topics-ts-column-width
+               persp-topics-ts-grid-face
+               persp-topics-ts-current-face
+               persp-topics-ts-empty-face))
 
 (defun persp-topics-select-list (items)
   "Select a perspective topic from the list of known topics."
@@ -296,6 +398,10 @@ will give the usual \='completing-read\=' select list."
                      "Select: "
                      items
                      nil t)))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Template and Quick functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun persp-topics-make-default-topic (name dir template-name)
   "Create a generic topic for temporary use.
@@ -320,6 +426,34 @@ All parameters will be prompted for if not given."
                       (persp-topics-select-template))))
     (when (and name dir template)
       (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
+(defun persp-topics-find-template (keyword value an-alist)
+  "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
+  (if (eq (alist-get keyword an-alist) value)
+      an-alist
+    nil))
+
+(defun persp-topics-quick-template-names ()
+  "Give a list of the spawn templates disignated as quick."
+  (map-values (map-keys (persp-topics-quick-templates))))
+
+(defun persp-topics-quick-templates ()
+  "Give a list of quick the templates."
+  (delete nil
+          (mapcar (apply-partially 'persp-topics-find-template :quick t)
+                  persp-topics-spawn-templates)))
+
+(defun persp-topics-get-spawn-template (name)
+  "Find the spawn template by NAME."
+  (car
+   (alist-get :spawn
+     (car
+      (delete nil
+              (mapcar (apply-partially 'persp-topics-find-template :name name)
+                      persp-topics-spawn-templates))))))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Helpers
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun persp-topics-match-dir-v-fn (value)
   "Create a lambda function for comparison of an alist's :dir VALUE."
@@ -350,39 +484,9 @@ All parameters will be prompted for if not given."
   (mapcar #'(lambda (x) (alist-get :name x))
           persp-topics))
 
-(defun persp-topics-select-and-go ()
-  "Select a topic and go to or create that perspective."
-  (interactive)
-  (let ((choice (persp-topics-select (append (persp-topics-name-list) '(Quick)))))
-    (when choice
-      (if (eq choice 'Quick)
-          (persp-topics-quick-topic)
-        (persp-topics-goto (persp-topics-find :name choice))))))
-
-(defun persp-topics-find-template (keyword value an-alist)
-  "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
-  (if (eq (alist-get keyword an-alist) value)
-      an-alist
-    nil))
-
-(defun persp-topics-quick-template-names ()
-  "Give a list of the spawn templates disignated as quick."
-  (map-values (map-keys (persp-topics-quick-templates))))
-
-(defun persp-topics-quick-templates ()
-  "Give a list of quick the templates."
-  (delete nil
-          (mapcar (apply-partially 'persp-topics-find-template :quick t)
-                  persp-topics-spawn-templates)))
-
-(defun persp-topics-get-spawn-template (name)
-  "Find the spawn template by NAME."
-  (car
-   (alist-get :spawn
-     (car
-      (delete nil
-              (mapcar (apply-partially 'persp-topics-find-template :name name)
-                      persp-topics-spawn-templates))))))
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Going there.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC given.

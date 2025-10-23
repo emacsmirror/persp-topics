@@ -210,17 +210,36 @@ Define some topics and put them in =persp-topics=
 
 ** Font Faces
 
-When using grid-select it is likely you will want to change the faces used to render the grid. This can be done by setting the gs-???-face variables.  The column width may also be changed.
+When using grid-select it is likely you will want to change the faces
+used to render the grid.
 
-The following faces are provide by persp-topics. Setting them to nil will cause the
-select-grid default to take affect.
+Persp-topics has settings for column-width and the three fonts needed by
+grid-select. You can set them and forget them. Your persp-topics
+generated select-grids will always look the way you want them to.
 
-#+begin-src emacs-lisp
-(setq persp-topics-gs-column-width nil)
+Persp-topics has two sets of faces that it gives to Grid-select.
+One set is for grid selects having to do with topic or spawn-template
+selection. The other is for the grid-select used by persp-switch.
 
-(setq persp-topics-gs-grid-face 'persp-topics-grid-face)
-(setq persp-topics-gs-current-face 'persp-topics-current-face)
-(setq persp-topics-gs-empty-face 'persp-topics-empty-face)
+The =ts= set is for Topics grid-select. The =ps= set is for Persp-switch
+grid-select.
+
+ Create your own faces and set them here.
+
+#+begin_src emacs-lisp
+(setq persp-topics-ts-column-width nil)
+
+(setq persp-topics-ts-grid-face 'persp-topics-grid-face)
+(setq persp-topics-ts-current-face 'persp-topics-current-face)
+(setq persp-topics-ts-empty-face 'persp-topics-empty-face)
+
+
+;; Persp Switch grid select settings.
+(setq persp-topics-gs-column-width 18)
+
+(setq persp-topics-ps-grid-face 'persp-topics-grid-face2)
+(setq persp-topics-ps-current-face 'persp-topics-current-face2)
+(setq persp-topics-ps-empty-face 'persp-topics-empty-face2)
 #+END_SRC
 
 ** Simple tool, simple code.
