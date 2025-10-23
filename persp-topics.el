@@ -128,13 +128,13 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
 (defvar persp-topics-ts-column-width nil
   "Column width for grid-select. If nil, the grid-select default is used.")
 
-(defvar persp-topics-ts-grid-face 'persp-topics-grid-face
+(defvar persp-topics-ts-grid-face 'persp-topics-grid-face3
   "The font for the grid select grid.")
 
-(defvar persp-topics-ts-current-face 'persp-topics-current-face
+(defvar persp-topics-ts-current-face 'persp-topics-current-face3
   "The font for the current cell in the select grid." )
 
-(defvar persp-topics-ts-empty-face 'persp-topics-empty-face
+(defvar persp-topics-ts-empty-face 'persp-topics-empty-face3
   "The font for the empty cells in the select grid.")
 
 ;; Persp-Switch grid-select settings
@@ -182,6 +182,34 @@ default is used.")
   :group 'persp-topics)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+(defface persp-topics-empty-face3
+  '((t :inherit default :height 1.4))
+  "Face for the the empty cells in Grid-select."
+  :group 'select-grid)
+
+(defface persp-topics-current-face3
+  '((((background dark)) (:background "#999932327777"
+                          :foreground "#77EEEE"
+                          :weight extra-bold
+                          :height 1.4)) ; ~ burgundy / dark magenta
+    (t                   (:background "MediumAquamarine")))
+  "*Face (Larger) used for cell at current position in Grid-select."
+  :group 'select-grid)
+
+(defface persp-topics-grid-face3
+  '((default :foreground "blue3")
+    (((class color) (min-colors 88) (background light))
+     :background "#ddddff"
+     :height 1.4)
+    (((class color) (min-colors 88) (background dark))
+     :background "#222244"
+     :foreground "#99BBCC"
+     :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'select-grid)
+
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defface persp-topics-current-face2
   '((((background dark)) (:background "#555532325555"
