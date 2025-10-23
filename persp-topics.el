@@ -89,8 +89,12 @@
 ;;; called grid-select.
 ;;;
 ;;; Setting the variable persp-topics-select-fn allows you to choose between
-;;; grid-selecct and persp-topics-select-list which is
+;;; persp-topics-grid-selecct and persp-topics-select-list which is
 ;;; simple a completing-read select list that we are all accustemed to..
+;;;
+;;; If using grid-select the fonts and column width desired for grid
+;;; select can be set to the variables persp-topics-gs-grid-face, persp-topics-gs-current-face,
+;;; and persp-topics-gs-empty-face, persp-topics-gs-column-width.
 ;;;
 ;;; If you have Rrepo installed then there is an additional function for
 ;;; rrepo that allows rrepo to use Topics. It will try to look up a
@@ -112,9 +116,48 @@
 (defvar persp-topics-spawn-templates nil
   "A list of spawn templates for common window and applications.")
 
-(defvar persp-topics-select-fn 'grid-select
+(defvar persp-topics-select-fn 'persp-topics-grid-select
   "The function used to present choices for Persp-topics.
 The default is \='select-grid\='the other choice is \='persp-topics-select-list\='.")
+
+(defvar persp-topics-gs-column-width nil
+  "Column width for grid-select. If nil, the grid-select default is used.")
+
+(defvar persp-topics-gs-grid-face 'persp-topics-grid-face
+  "The font for the grid select grid.")
+
+(defvar persp-topics-gs-current-face 'persp-topics-current-face
+  "The font for the current cell in the select grid." )
+
+(defvar persp-topics-gs-empty-face 'persp-topics-empty-face
+  "The font for the empty cells in the select grid.")
+
+(defface persp-topics-current-face
+  '((((background dark)) (:background "#224422"
+                          :foreground "#CC7711"
+                          :weight extra-bold
+                          :height 1.4))
+    (t                   (:background "goldenrod")))
+  "*Face used for cell at current position in Grid-select."
+  :group 'persp-topics)
+
+(defface persp-topics-grid-face
+  '((default :foreground "blue3")
+    (((class color) (min-colors 88) (background light))
+     :background "#ddddff"
+     :height 1.4)
+    (((class color) (min-colors 88) (background dark))
+     :background "#114422"
+     :foreground "wheat"   ;;"#99BBAA"
+     :height 1.4))
+  "Face (Larger) used for cell values in Grid-select."
+  :group 'persp-topics)
+
+(defface persp-topics-empty-face
+  '((t :inherit default :height 1.4))
+  "Face (Larger) for the empty cells in Grid-select."
+  :group 'persp-topics)
+
 
 (setq persp-topics
       '(((:name . "test-with-template")
@@ -239,13 +282,20 @@ item. Reasonable chocies are, grid-select, and persp-topics-select-list. The las
 will give the usual \='completing-read\=' select list."
   (funcall persp-topics-select-fn items))
 
-(defun persp-topics-select-list ()
+(defun persp-topics-grid-select (items)
+  "Use grid-select for selecting a perspective topic"
+  (grid-select (persp-topics-name-list)
+               persp-topics-gs-column-width
+               'persp-topics-gs-grid-face
+               'persp-topics-gs-current-face
+               'persp-topics-gs-empty-face))
+
+(defun persp-topics-select-list (items)
   "Select a perspective topic from the list of known topics."
   (let ((topic-name (completing-read
                      "Select: "
-                     (persp-topics-name-list)
-                     nil t)))
-    (persp-topics-find :name topic-name)))
+                     items
+                     nil t)))))
 
 (defun persp-topics-make-default-topic (name dir template-name)
   "Create a generic topic for temporary use.
