@@ -129,7 +129,7 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
 (defvar persp-topics-gs-current-face 'persp-topics-current-face
   "The font for the current cell in the select grid." )
 
-(defvar persp-topics-gs-empty-face persp-topics-empty-face
+(defvar persp-topics-gs-empty-face 'persp-topics-empty-face
   "The font for the empty cells in the select grid.")
 
 (defface persp-topics-current-face
