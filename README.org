@@ -129,7 +129,7 @@ directly from a function which I will never need to look at again.
 ** Multiple spawn templates
 
 Yesterday I was looking at my Xmonad topic definition. It loads my xmonad.hs file
-instead of the readme and then it splits the window and does a dired and an eshell.
+instead of the readme and then it splits the window and does a Dired and an Eshell.
 
 Every topic I had with a special file to load had to be a complete and unique definition.
 Even if most of it was the same as all others.
@@ -137,26 +137,7 @@ Even if most of it was the same as all others.
 Today I woke up with the idea that a spawn template could specify a spawn template.
 Ten minutes later, it could. A spawn entry will no longer complain if there is no function
 or shell, so it can just split windows or move around. After all the specified functions are
-called, if it has a =:spawn-template= it will spawn that spawn template.  The spawn template
-entry could have splits and moves  or even a function if it wanted. 
-
-This could snowball a little.  You could have a template that was nothing but other templates.
-I can see that is going to happen. Did already...
-
-Here is how it turned out.
-
-#+begin_src emacs-lisp
-
-;;; The template
-((:name . dired-eshell-v)
- (:quick . t)
- (:spawn (((:fn . dired)
-           (:args . ".")
-           (:split-fn . split-window-right)
-          (:move-fn . windmove-right))
-          ((:fn . eshell)
-           (:split-fn . split-window-below)
-           (:move-fn . windmove-down)))))
+called, if it has a =:spawn-template= it will recursively spawn that spawn template.
 
 ;;; The topic definition
 ((:name . "Xmonad")
@@ -205,8 +186,6 @@ Templates are set in the variable =persp-topics-spawn-templates=.
 There are several templates already defined, mostly copied from the more generic parts
 of my own topic configurations which I have not yet switched to using templates.
 
-I haven't been using this very long, I keep changing this exmple,
-but here are a few of my topics. They aren't as complicated as when this all started.
 Topics are set in the =persp-topics= variable.
 Composable, recursive spawn-templates have simplified these a lot.
 
@@ -305,9 +284,8 @@ you don't lose the ones already there.
 
 (setq persp-topics-spawn-templates
       (append
-       '(((:name . my-new spawn-template)
-          (:spawn . (((:fn . find-file)
-                      (:args . "README.org"))
+       '(((:name . my-new-spawn-template)
+          (:spawn . (((:spawn-template . readme-org)
                      ((:fn . dired)
                       (:args . ".")
                       (:split-fn . split-window-right))))))
@@ -315,18 +293,38 @@ you don't lose the ones already there.
        persp-topics-spawn-templates))
 #+end_src
 
+** Perspective Switch
+
+There is a nice grid-select version of =persp-switch= called =persp-topics-persp-switch+=.
+It presents a grid select of the active perspectives. Additionally it adds action choices
+to the selection.  These choices are defined in an grid-select action list and are
+set in the variable =persp-topics-persp-switch-actions=.  You can change them
+however you like or even set it to nil if you don't want them.
+
+They are appended to the end of the perspective names so they will always be the
+furthest selection from the center.  Using capitalized words and an ! gives warning
+and also allows them to be easily selected by typing !.
+
+#+begin_src emacs-lisp
+(setq persp-topics-persp-switch-action-list
+      '((Topics! . persp-topics-select-and-go)
+        (Quick! . persp-topics-quick-topic)
+        (Kill! . persp-topics-persp-kill)))
+#+end_src
+
 ** Font Faces
 
 When using grid-select it is likely you will want to change the faces
 used to render the grid.
 
-Persp-topics has settings for column-width and the three fonts needed by
+Persp-topics has settings for column-width and the fonts needed by
 grid-select. You can set them and forget them. Your persp-topics
 generated select-grids will always look the way you want them to.
 
 Persp-topics has two sets of faces that it gives to Grid-select.
 One set is for grid selects having to do with topic or spawn-template
-selection. The other is for the grid-select used by persp-switch.
+selection. The other is for the grid-select used by =persp-topics-persp-switch+=
+and =persp-topics-persp-kill=.
 
 The =ts= set is for Topics grid-select. The =ps= set is for Persp-switch
 grid-select.
@@ -387,7 +385,7 @@ choose a spawn template.
 
 ** Selecting a Topic.
 
-Choosing a topic is a simple grid selectby name.
+Choosing a topic is a simple grid select by name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
 called =grid-select=.  This is chosen by default, but the variable =persp-topics-select-fn= can
 be set to either of these functions depending upon the behavior you would like to have.
@@ -416,13 +414,26 @@ to appear in a buffer or in a =Posframe=.
 
 ||Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
 
+** The functions to Use.
+
+There are a growing number of functions related to perspectives here.
+The primary ones have to do with creating Persp Topics.
+There is also an enhanced =persp-switch= function that also has actions for
+the others. So it's possible to access all functionality here with just
+=persp-topics-persp-switch+=.
+
+- =persp-topics-select-and-go=   Select a topic and create or go to it.
+- =persp-topics-quick-topic=       Create a quick topic on the fly.
+- =persp-topics-persp-switch+= Switch perspectives plus all the other actions.
+- =persp-topics-persp-kill=          Kill a perspective.
+
 ** Summary
 
 I know there are other ways to do this. They always felt too complicated
 for me. I dont want to mess with registers or saving layouts or any
 other complicated system. This is simple, and the code just fell
 together. I like that I don't need to remember anything about how to use
-it. It Just lets me choose what I'm doing and gives me what I want to
+it. It Just lets me choose what I'm doing and gives me what I want to do
 that.
 
 Using it is a really nice experience and configuring it is easy too.

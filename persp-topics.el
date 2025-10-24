@@ -124,6 +124,13 @@
   "The function used to present choices for Persp-topics.
 The default is \='select-grid\='the other choice is \='persp-topics-select-list\='.")
 
+(defvar persp-topics-persp-switch-action-list '((Topics! . persp-topics-select-and-go)
+                                    (Quick! . persp-topics-quick-topic)
+                                    (Kill! . persp-topics-persp-kill))
+  "The action list to append to the persp-topics-persp-switch grid-select.
+The Key values here will be shown along with the active perspective names
+and will call the functions given if chosen.")
+
 ;; Topics grid-select settings
 (defvar persp-topics-ts-column-width nil
   "Column width for grid-select. If nil, the grid-select default is used.")
@@ -263,7 +270,8 @@ default is used.")
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (setq persp-topics-spawn-templates
-      '(((:name . read-org-dired)
+      '(
+        ((:name . read-org-dired)
          (:quick . t)
          (:spawn . (((:spawn-template . readme.org)
                      (:spawn-template . dired-eshell-v)))))
@@ -280,6 +288,7 @@ default is used.")
         ((:name . readme.md)
          (:spawn . (((:fn . find-file)
                      (:args . "README.md")))))
+        
         ((:name . elisp-dev)
          (:quick . t)
          (:spawn (((:spawn-template . readme.org)
@@ -384,26 +393,27 @@ it creates a quick topic using the install-id and path."
           (persp-topics-quick-topic)
         (persp-topics-goto (persp-topics-find :name choice))))))
 
-(defun persp-topics-persp-switch ()
-  "The same as persp-switch but with grid-select."
-  (interactive)
-  (let ((name (grid-select (persp-names) persp-topics-ps-column-width
-                           persp-topics-ps-grid-face persp-topics-ps-current-face persp-topics-ps-empty-face) ))
-    (when name
-      (persp-switch name))))
-
 (defun persp-topics-persp-switch+ ()
-  "The same as persp-switch but with Topics and Quick choices.
-Easy to select a topic and go, or create a new quick topic."
+  "The same as persp-switch but with defineable actions.
+By default the actions are Topics, Quick and Kill. This makes it easy to
+select a topic and go, create a new quick topic or kill a perspective
+you are done with."
   (interactive)
-  (let* ((names (append (persp-names) '(Topics! Quick!)))
-         (name (grid-select names persp-topics-ps-column-width
-                            persp-topics-ps-grid-face persp-topics-ps-current-face persp-topics-ps-empty-face)) )
-    (when name
-      (cond
-       ((eq name 'Topics!) (persp-topics-select-and-go))
-       ((eq name 'Quick!) (persp-topics-quick-topic))
-       (t (persp-switch name))))))
+  (grid-select-actions+ (persp-names) 'persp-switch
+                        persp-topics-persp-switch-action-list
+                        persp-topics-ps-column-width
+                        persp-topics-ps-grid-face
+                        persp-topics-ps-current-face
+                        persp-topics-ps-empty-face))
+
+(defun persp-topics-persp-kill ()
+  "A function to select and kill perspectectives."
+  (interactive)
+  (grid-select-actions+ (persp-names) 'persp-kill nil
+                        persp-topics-ps-column-width
+                        persp-topics-ps-grid-face
+                        persp-topics-ps-current-face
+                        persp-topics-ps-empty-face))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Input functions.
