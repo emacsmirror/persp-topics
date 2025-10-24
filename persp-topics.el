@@ -273,13 +273,13 @@ default is used.")
       '(
         ((:name . read-org-dired)
          (:quick . t)
-         (:spawn . (((:spawn-template . readme.org)
-                     (:spawn-template . dired-eshell-v)))))
+         (:spawn . (((:spawn-template . readme.org))
+                    ((:spawn-template . dired-eshell-v)))))
         
         ((:name . read-md-dired)
          (:quick . t)
-         (:spawn . (((:spawn-template . readme.md)
-                     (:spawn-template . dired-eshell-v)))))
+         (:spawn . (((:spawn-template . readme.md))
+                    ((:spawn-template . dired-eshell-v)))))
 
         ((:name . readme.org)
          (:spawn . (((:fn . find-file)
@@ -291,40 +291,39 @@ default is used.")
         
         ((:name . elisp-dev)
          (:quick . t)
-         (:spawn (((:spawn-template . readme.org)
-                   (:args . "README.org")
-                   (:spawn-template . dired-ielm)))))
+         (:spawn . (((:spawn-template . readme.org))
+                    ((:spawn-template . dired-ielm)))))
         
         ;; dired and eshell side-by-side.
         ((:name . dired-eshell)
          (:quick . t)
-         (:spawn (((:fn . dired)
-                   (:args . "."))
-                  ((:fn . eshell)
-                   (:split-fn . split-window-right)
-                   (:move-fn . windmove-right)))))
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right)))))
 
         ;; This leaves the scratch buffer on the left
         ;; and splits dired and ielm on the right.
         ((:name . dired-ielm)
-         (:spawn (((:fn . dired)
-                   (:args . ".")
-                   (:split-fn . split-window-right)
-                   (:move-fn . windmove-right))
-                  ((:fn . ielm)
-                   (:split-fn . split-window-below)
-                   (:move-fn . windmove-down)))) )
+         (:spawn . (((:fn . dired)
+                     (:args . ".")
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right))
+                    ((:fn . ielm)
+                     (:split-fn . split-window-below)
+                     (:move-fn . windmove-down)))) )
         
         ;; split the window below with dired above
         ;; and eshell below.
         ((:name . dired-eshell-v)
-         (:spawn (((:fn . dired)
-                   (:args . ".")
-                   (:split-fn . split-window-right)
-                   (:move-fn . windmove-right))
-                  ((:fn . eshell)
-                   (:split-fn . split-window-below)
-                   (:move-fn . windmove-down)))))
+         (:spawn . (((:fn . dired)
+                     (:args . ".")
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-below)
+                     (:move-fn . windmove-down)))))
 
         ((:name . dired-magit)
          (:spawn . (((:fn . dired)
@@ -339,11 +338,11 @@ default is used.")
         
         ((:name . Mastodon)
          (:spawn . (((:fn . mastodon)
-                     (:split-fn . split-window-horizontally)))))
+                     (:split-fn . split-window-right)))))
 
         ((:name . Elfeed)
          (:spawn . (((:fn . elfeed)
-                     (:split-fn . split-window-horizontally)))))
+                     (:split-fn . split-window-right)))))
         
         ((:name . Play-Emms)
          (:spawn . (((:fn . emms-ext-start-music-daemon))
@@ -486,12 +485,11 @@ All parameters will be prompted for if not given."
 
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
-  (car
-   (alist-get :spawn
-     (car
-      (delete nil
-              (mapcar (apply-partially 'persp-topics-find-template :name name)
-                      persp-topics-spawn-templates))))))
+  (alist-get :spawn
+    (car
+     (delete nil
+             (mapcar (apply-partially 'persp-topics-find-template :name name)
+                     persp-topics-spawn-templates)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Helpers
@@ -549,8 +547,6 @@ entries in the spawn list or the spawn-template if given."
                 (spawn-list (or .:spawn
                                 (persp-topics-get-spawn-template .:spawn-template))))
 
-            (message "spawn template %s" spawn-list)
-            
             ;; change the default directory for current buffer The current
             ;; buffer should be this perspective's Scratch buffer.
             (cd dir)
@@ -585,12 +581,12 @@ Do what you like the intention for their use is defined.
 
 Finally, based on the the values of :fn and :shell call the function
 with args or execute an async-shell command with args."
-
+  
   (let-alist spawn-entry
     (when .:prefix-fn (funcall .:prefix-fn))
     (when .:split-fn (funcall .:split-fn))
     (when .:move-fn (funcall .:move-fn))
-    
+
     (cond
      (.:fn
       (if .:args
