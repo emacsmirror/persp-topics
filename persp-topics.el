@@ -383,10 +383,13 @@ it creates a quick topic using the install-id and path."
 ;; Interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defun persp-topics-select-and-go ()
-  "Select a topic and go to or create that perspective."
+(defun persp-topics-select-and-go (&optional all)
+  "Select a topic and go to or create that perspective.
+By default only displays inactive topics. Set ALL to true
+to see all Topic names."
   (interactive)
-  (let ((choice (persp-topics-select (append (persp-topics-name-list) '(Quick)))))
+  (let* ((names (persp-topics-name-list all))
+         (choice (persp-topics-select (append names '(Quick)))))
     (when choice
       (if (eq choice 'Quick)
           (persp-topics-quick-topic)
@@ -519,10 +522,18 @@ All parameters will be prompted for if not given."
                  (delete nil)
                  car)))
 
-(defun persp-topics-name-list ()
-  "Give a list of the known topic names."
-  (mapcar #'(lambda (x) (alist-get :name x))
-          persp-topics))
+(defun persp-topics-name-list (&optional all)
+  "Give a list of the known topic names.
+If the the value of ALL is true return all topics, otherwise
+return the topics names minus the active perspective names."
+  (let* ((topic-names (mapcar #'(lambda (x) (alist-get :name x))
+                              persp-topics))
+         (inactive-names (seq-difference
+                          topic-names
+                          (persp-names))))
+    (if all
+        topic-names
+      inactive-names)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Going there.
