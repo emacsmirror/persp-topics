@@ -126,36 +126,141 @@ directly from a function which I will never need to look at again.
 
 #+end_src
 
+** Multiple spawn templates
+
+Yesterday I was looking at my Xmonad topic definition. It loads my xmonad.hs file
+instead of the readme and then it splits the window and does a dired and an eshell.
+
+Every topic I had with a special file to load had to be a complete and unique definition.
+Even if most of it was the same as all others.
+
+Today I woke up with the idea that a spawn template could specify a spawn template.
+Ten minutes later, it could. A spawn entry will no longer complain if there is no function
+or shell, so it can just split windows or move around. After all the specified functions are
+called, if it has a =:spawn-template= it will spawn that spawn template.  The spawn template
+entry could have splits and moves  or even a function if it wanted. 
+
+This could snowball a little.  You could have a template that was nothing but other templates.
+I can see that is going to happen. Did already...
+
+Here is how it turned out.
+
+#+begin_src emacs-lisp
+
+;;; The template
+((:name . dired-eshell-v)
+ (:quick . t)
+ (:spawn (((:fn . dired)
+           (:args . ".")
+           (:split-fn . split-window-right)
+          (:move-fn . windmove-right))
+          ((:fn . eshell)
+           (:split-fn . split-window-below)
+           (:move-fn . windmove-down)))))
+
+;;; The topic definition
+((:name . "Xmonad")
+ (:dir . "~/play/System/xmonad-setup")
+ (:spawn . (((:fn . find-file)
+             (:args . ".xmonad/xmonad.hs")
+             (:spawn-template . dired-eshell-v)))))
+#+end_src
+
+Here is what just happened to the read-me templates.
+They are both the same, but one opens a README.org,
+and the other a README.md.
+
+Here is an old template, and the new templates.
+
+#+begin_src emacs-lisp
+((:name . read-md-dired)
+ (:quick . t)
+ (:spawn . (((:fn . find-file)
+             (:args . "README.md"))
+            ((:fn . dired)
+             (:args . ".")
+             (:split-fn . split-window-right)
+             (:move-fn . windmove-right))
+            ((:fn . eshell)
+             (:split-fn . split-window-below)
+             (:move-fn . windmove-down)))))
+
+
+;; The new readme template s.
+((:name . read-org-dired)
+  (:quick . t)
+  (:spawn . (((:spawn-template . readme.org)
+                       (:spawn-template . dired-eshell-v)))))
+        
+((:name . read-md-dired)
+  (:quick . t)
+   (:spawn . (((:spawn-template . readme.md)
+                        (:spawn-template . dired-eshell-v)))))
+  #+end_src
+
+
+** Some topic configurations
+
 Templates are set in the variable =persp-topics-spawn-templates=.
 There are several templates already defined, mostly copied from the more generic parts
 of my own topic configurations which I have not yet switched to using templates.
 
-I haven't been using this very long, but here are a few of my topics.
+I haven't been using this very long, I keep changing this exmple,
+but here are a few of my topics. They aren't as complicated as when this all started.
+Topics are set in the =persp-topics= variable.
+Composable, recursive spawn-templates have simplified these a lot.
 
 #+begin_src emacs-lisp
 (setq persp-topics
       '(((:name . "Emacs dev")
-         (:dir . "~/play/Emacsn/dev")
-         (:spawn . (((:fn . find-file)
-                     (:args . "README.org"))
+         (:dir . "~/play/Elisp/persp-topics")
+         (:spawn-template . elisp-dev))
+        
+        ((:name . "Mail")
+         (:dir . "~/")
+         (:spawn . (((:fn . mu4e)))))
+        
+        ((:name . "Mastodon")
+         (:dir . "~/")
+         (:spawn . (((:fn . mastodon)
+                     (:split-fn . split-window-horizontally)))))
+        
+        ((:name . "Music")
+         (:dir . "/home/Music")
+         (:spawn-template . Play-Emms))
+        
+        ((:name . "Dotfiles")
+         (:dir . "~/play/System/dotfiles")
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
                     ((:fn . dired)
-                     (:args . ".")
-                     (:split-fn . split-window-right))
-                    ((:fn . ielm)
-                     (:split-fn . split-window-below))))
-         
-         ((:name . "Mail")
-          (:dir . "~/")
-          (:spawn . (((:fn . mu4e)))))
-         
-         ((:name . "Mastodon")
-          (:dir . "~/")
-          (:spawn . (((:fn . mastodon)
-                      (:split-fn . split-window-horizontally)))))
+                     (:args . "bin")
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right))
+                    ((:fn . magit-status)
+                     (:args . ".")))))
+        
+        ((:name . "emms")
+         (:dir . "~/play/Elisp/emms")
+         (:spawn-template . elisp-dev))
 
-         ((:name . "Music")
-          (:dir . "/home/Music")
-          (:spawn-template . Emms)))))
+        ((:name . "persp-topics")
+         (:dir . "~/play/Elisp/persp-topics")
+         (:spawn-template . elisp-dev))
+
+        ((:name . "grid-select")
+         (:dir . "~/play/Elisp/grid-select")
+         (:spawn-template . elisp-dev))
+        
+        ((:name . "Flute Stuff")
+         (:dir . "~/play/Documents/Flute")
+         (:spawn-template . dired-eshell))
+        
+        ((:name . "Xmonad")
+         (:dir . "~/play/System/xmonad-setup")
+         (:spawn . (((:fn . find-file)
+                     (:args . ".xmonad/xmonad.hs")
+                     (:spawn-template . elisp-dired-v)))))))
 
 #+end_src
 
@@ -177,7 +282,9 @@ so yours show up first in the selection lists.
 ;; (setq persp-topics-select-fn 'grid-select)
 #+end_src
 
-Define some topics and put them in =persp-topics=
+Define some topics and put them in =persp-topics=, They can be however you like.
+Use or make some templates as you go. Just append them to your new ones so
+you don't lose the ones already there.
 
 #+begin_src emacs-lisp
 (setq persp-topics
@@ -247,8 +354,7 @@ grid-select.
 This is a really simple tool. It could be combined with fancier things.
 if you want. I like that it is simple. There is nothing to manage
 other than the topic entries, and they do all I need so I don't need
-to write code for each new topic I dream up. It would be easy to plug
-in your own functions to do about anything. Have at it if you like.
+to write code for each new topic I dream up.
 
 Arguments are not fancy for a shell command it's just a string of
 whatever you want. The example above actually does a pipe into a head
@@ -281,13 +387,11 @@ choose a spawn template.
 
 ** Selecting a Topic.
 
-There are three ways to select a topic.
-
-Choosing a topic is a simple select grid by name.
+Choosing a topic is a simple grid selectby name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
 called =grid-select=.  This is chosen by default, but the variable =persp-topics-select-fn= can
 be set to either of these functions depending upon the behavior you would like to have.
-The usual select list, grid-select in a buffer or in posframe.
+The usual select list or grid-select.
 
 This also applies to choosing templates, or any other select list persp-topics may
 need to present. Simply set =persp-topics-select-fn= to either of the following.
@@ -314,26 +418,31 @@ to appear in a buffer or in a =Posframe=.
 
 ** Summary
 
-There might be a better design for this, but this was easy. I like
-the readability of the keywords which make it clear what everything
-is supposed to be doing.
+I know there are other ways to do this. They always felt too complicated
+for me. I dont want to mess with registers or saving layouts or any
+other complicated system. This is simple, and the code just fell
+together. I like that I don't need to remember anything about how to use
+it. It Just lets me choose what I'm doing and gives me what I want to
+that.
 
-The prefix, split and move functions could easily be misused for
-other things, and of course you could write your own functions which
-do all sorts of things. The idea was just to simplify the
-specifications for perspectives and make it easy to select
-and create them.
+Using it is a really nice experience and configuring it is easy too.
 
-If you select one that already exists it will just take you there,
-and if it doesn't exist yet it will create it. It's super fast and
-really nice to use.
+The prefix, split and move functions could easily be misused for other
+things, and of course you could write your own functions which do all
+sorts of things. The idea was just to simplify the specifications for
+perspectives and make it easy to select and create them.
+
+If you select one that already exists it will just take you there, and
+if it doesn't exist yet it will create it. It's super fast and really
+nice to use.
 
 ** Contribitions accepted.
 
-If you have ideas about how to make this better, or some
-code you'd like to contribute I'm open to suggestions and new code.
-I hope this makes life easier and our code cleaner.
+If you have ideas about how to make this better, or some code you'd like
+to contribute or templates to share I'm open to suggestions and new
+code. I hope this makes life easier and our code cleaner.
 
-Enjoy. Good code makes me smile.
+Good code makes me smile.
+Enjoy!
 
 Zenie
