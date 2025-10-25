@@ -293,6 +293,18 @@ you don't lose the ones already there.
        persp-topics-spawn-templates))
 #+end_src
 
+** Post topic create hook.
+
+There is a post topic create hook for doing whatever you might want.
+If you use =Popper= lower that buffer to a popup.  Persp-topics adds the *Message* buffer
+to all topics, so it will be there.  But if you use =Popper=  it will not yet be in Popper's
+popup list until you go look at it. The way around this is to do a =popper-lower-to-popup=
+for the =*Messages*= buffer.  I have tried the various Popper find and update functions
+without success, but this works.
+
+(add-hook 'persp-topics-post-topic-create-hooks 
+          '(lambda () (popper-lower-to-popup "**Messages**")))
+
 ** Perspective Switch
 
 There is a nice grid-select version of =persp-switch= called =persp-topics-persp-switch+=.

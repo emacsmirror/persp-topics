@@ -120,6 +120,9 @@
 (defvar persp-topics-spawn-templates nil
   "A list of spawn templates for common window and applications.")
 
+(defvar persp-topics-post-topic-create-hooks nil
+  "hooks to run at the end of creating a perspective.")
+
 (defvar persp-topics-select-fn 'persp-topics-grid-select
   "The function used to present choices for Persp-topics.
 The default is \='select-grid\='the other choice is \='persp-topics-select-list\='.")
@@ -563,7 +566,8 @@ entries in the spawn list or the spawn-template if given."
             (cd dir)
             ;; spawn the things.
             (persp-topics-spawn spawn-list .:name dir)
-            (persp-add-buffer "*Messages*")))))))
+            (persp-add-buffer "*Messages*")
+            (run-hooks persp-topics-post-topic-create-hooks)))))))
 
 (defun persp-topics-spawn (spawn-list name dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.
