@@ -147,19 +147,19 @@ and will call the functions given if chosen.")
   "The font for the grid select grid.")
 
 (defvar persp-topics-ts-current-face 'grid-select-current-face3
-  "The font for the current cell in the select grid." )
+  "The font for the current cell in the select grid.")
 
 (defvar persp-topics-ts-empty-face 'grid-select-empty-face3
   "The font for the empty cells in the select grid.")
 
-;; warning faces for persp-kill
-(defvar persp-topics-ps-grid-warning-face 'grid-select-grid-warning-face
+;; warning faces for persp-kill The Larger size
+(defvar persp-topics-ps-grid-warning-face 'grid-select-grid-warning-faceL
   "The warning font for the grid select grid.")
 
-(defvar persp-topics-ps-current-warning-face 'grid-select-current-warning-face
-  "The warning-font for the current cell in the select grid." )
+(defvar persp-topics-ps-current-warning-face 'grid-select-current-warning-faceL
+  "The warning-font for the current cell in the select grid.")
 
-(defvar persp-topics-ps-empty-warning-face 'grid-select-empty-warning-face
+(defvar persp-topics-ps-empty-warning-face 'grid-select-empty-warning-faceL
   "The warning font for the empty cells in the select grid.")
 
 ;; Persp-Switch grid-select settings
@@ -171,7 +171,7 @@ default is used.")
   "The font for the grid persp-switchselect grid.")
 
 (defvar persp-topics-ps-current-face 'grid-select-current-face4
-  "The font for the current cell in the persp-switch select grid." )
+  "The font for the current cell in the persp-switch select grid.")
 
 (defvar persp-topics-ps-empty-face 'grid-select-empty-face4
   "The font for the empty cells in the persp-switch select grid.")
