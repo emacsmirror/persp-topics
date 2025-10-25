@@ -344,7 +344,7 @@ you are done with."
   (interactive)
   (message "Choose perspectives to kill.")
   (when  (grid-select-actions+ (persp-names) 'persp-kill
-                               persp-topics-ps-column-width
+                               nil
                                persp-topics-ps-column-width
                                persp-topics-ps-grid-warning-face
                                persp-topics-ps-current-warning-face
@@ -453,31 +453,30 @@ return the topics names minus the active perspective names."
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (defun persp-topics-goto (topic)
-  "Switch to, or create the perspective of the TOPIC given.
+  "Switch to, or create the perspective of the TOPIC name given.
 Otherwise create a new perspective with the topic name in the topic
 dir,splitting the frame and spawning the functions according to the
 entries in the spawn list or the spawn-template if given."
 
-  (when topic
-    (let-alist topic
-      (if (gethash .:name (perspectives-hash))
-          (persp-switch .:name)
+  (let-alist (persp-topics-find :name topic)
+    (if (gethash .:name (perspectives-hash))
+        (persp-switch .:name)
 
-        ;; otherwise create it.
-        (progn
-          (persp-switch .:name)
-          (let ((dir (or .:dir
-                         (read-directory-name "Default Directory:")))
-                (spawn-list (or .:spawn
-                                (persp-topics-get-spawn-template .:spawn-template))))
+      ;; otherwise create it.
+      (progn
+        (persp-switch .:name)
+        (let ((dir (or .:dir
+                       (read-directory-name "Default Directory:")))
+              (spawn-list (or .:spawn
+                              (persp-topics-get-spawn-template .:spawn-template))))
 
-            ;; change the default directory for current buffer The current
-            ;; buffer should be this perspective's Scratch buffer.
-            (cd dir)
-            ;; spawn the things.
-            (persp-topics-spawn spawn-list .:name dir)
-            (persp-add-buffer "*Messages*")
-            (run-hooks persp-topics-post-topic-create-hook)))))))
+          ;; change the default directory for current buffer The current
+          ;; buffer should be this perspective's Scratch buffer.
+          (cd dir)
+          ;; spawn the things.
+          (persp-topics-spawn spawn-list .:name dir)
+          (persp-add-buffer "*Messages*")
+          (run-hooks persp-topics-post-topic-create-hook))))))
 
 (defun persp-topics-spawn (spawn-list name dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.
