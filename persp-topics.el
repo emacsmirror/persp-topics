@@ -243,7 +243,8 @@ default is used.")
                      (:move-fn . windmove-right))
                     ((:fn . ielm)
                      (:split-fn . split-window-below)
-                     (:move-fn . windmove-down)))) )
+                     (:move-fn . windmove-down))
+                    ((:move-fn . windmove-up)))) )
         
         ;; split the window below with dired above
         ;; and eshell below.
