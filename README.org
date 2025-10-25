@@ -296,13 +296,17 @@ you don't lose the ones already there.
 ** Post topic create hook.
 
 There is a post topic create hook for doing whatever you might want.
-If you use =Popper= lower that buffer to a popup.  Persp-topics adds the *Message* buffer
-to all topics, so it will be there.  But if you use =Popper=  it will not yet be in Popper's
-popup list until you go look at it. The way around this is to do a =popper-lower-to-popup=
-for the =*Messages*= buffer.  I have tried the various Popper find and update functions
-without success, but this works.
 
-(add-hook 'persp-topics-post-topic-create-hooks 
+The thing I wanted was to move the **Messages** buffer to the popups.
+Persp-topics adds the **Messages** buffer to each perspective. But Popper
+does not see it until you look at it.
+
+If you use =Popper= you will want to lower that buffer to a popup. The way
+around this is to do a =popper-lower-to-popup= for the =*Messages*= buffer.
+I have tried the various Popper find and update functions without
+success, but this works.
+
+(add-hook 'persp-topics-post-topic-create-hook 
           '(lambda () (popper-lower-to-popup "**Messages**")))
 
 ** Perspective Switch
