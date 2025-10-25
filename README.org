@@ -249,7 +249,9 @@ To start, put persp-topics in your load-path.  You've already seen what topics a
 templates look like, so here you can make your own, or do as you wish.
 
 If you want to keep the default spawn templates just append them to your own
-so yours show up first in the selection lists.
+so yours show up first in the selection lists. There are 3 different font face settings
+which may also wish to adjust by choosing other Faces for persp-topics, persp-switch
+and persp-switch-warning which is for the =persp-topics-persp-kill= grid-select.
 
 #+begin_src emacs-lisp
 (require 'persp-topics)
@@ -257,7 +259,6 @@ so yours show up first in the selection lists.
 ;; optionally change the selection method.
 ;; The default is grid-select.
 
-;; (setq persp-topics-select-fn 'persp-topics-select-list)
 ;; (setq persp-topics-select-fn 'grid-select)
 #+end_src
 
@@ -306,7 +307,7 @@ around this is to do a =popper-lower-to-popup= for the =*Messages*= buffer.
 I have tried the various Popper find and update functions without
 success, but this works.
 
-(add-hook 'persp-topics-post-topic-create-hook 
+(add-hook 'persp-topics-post-topic-create-hook| 
           '(lambda () (popper-lower-to-popup "**Messages**")))
 
 ** Perspective Switch
@@ -361,6 +362,11 @@ grid-select.
 (setq persp-topics-ps-grid-face 'persp-topics-grid-face2)
 (setq persp-topics-ps-current-face 'persp-topics-current-face2)
 (setq persp-topics-ps-empty-face 'persp-topics-empty-face2)
+
+;; The warning faces used by perps-topics-persp-kill
+(setq persp-topics-ps-grid-warning-face 'persp-topics-grid-warning-face)
+(setq persp-topics-ps-current-warning-face 'persp-topics-current-warning-face)
+(setq persp-topics-ps-empty-warning-face 'persp-topics-empty-warning-face)
 #+END_SRC
 
 ** Simple tool, simple code.
@@ -403,32 +409,10 @@ choose a spawn template.
 
 Choosing a topic is a simple grid select by name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
-called =grid-select=.  This is chosen by default, but the variable =persp-topics-select-fn= can
-be set to either of these functions depending upon the behavior you would like to have.
-The usual select list or grid-select.
+called =grid-select=.  There is an additional action =Quick!= which allows the creation of
+quick topics as well, so creating a topic for the task at hand is always easy.
 
-This also applies to choosing templates, or any other select list persp-topics may
-need to present. Simply set =persp-topics-select-fn= to either of the following.
-
-*** A list.
-
-This is business as usual. A completing-read with a select list. The
-function =persp-topics-select-list= will give a select list of the known
-topics. This is what you expect.
-
-*** A grid.
-
-=Grid-select= is another package that I had to write after this one.
-It also takes inspiration from Xmonad.
-Select grid is a  different sort of select list that gives the choices
-in a circular pattern around the focused center point of a grid.
-
-You can move and select an entry, and you may also give character
-input which will filter the grid down to just a few, one or no choices.
-Backspace brings the choices back.  Grid select can be configured
-to appear in a buffer or in a =Posframe=.
-
-||Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
+|Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
 
 ** The functions to Use.
 

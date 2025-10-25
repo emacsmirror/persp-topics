@@ -134,119 +134,47 @@ The default is \='select-grid\='the other choice is \='persp-topics-select-list\
 The Key values here will be shown along with the active perspective names
 and will call the functions given if chosen.")
 
+(defvar persp-topics-action-list '((Quick! . persp-topics-quick-topic))
+  "The action list to append to the persp-topics-persp-topics grid-select.
+The Key values here will be shown along with the active perspective names
+and will call the functions given if chosen.")
+
 ;; Topics grid-select settings
 (defvar persp-topics-ts-column-width nil
   "Column width for grid-select. If nil, the grid-select default is used.")
 
-(defvar persp-topics-ts-grid-face 'persp-topics-grid-face3
+(defvar persp-topics-ts-grid-face 'grid-select-grid-face3
   "The font for the grid select grid.")
 
-(defvar persp-topics-ts-current-face 'persp-topics-current-face3
+(defvar persp-topics-ts-current-face 'grid-select-current-face3
   "The font for the current cell in the select grid." )
 
-(defvar persp-topics-ts-empty-face 'persp-topics-empty-face3
+(defvar persp-topics-ts-empty-face 'grid-select-empty-face3
   "The font for the empty cells in the select grid.")
+
+;; warning faces for persp-kill
+(defvar persp-topics-ps-grid-warning-face 'grid-select-grid-warning-face
+  "The warning font for the grid select grid.")
+
+(defvar persp-topics-ps-current-warning-face 'grid-select-current-warning-face
+  "The warning-font for the current cell in the select grid." )
+
+(defvar persp-topics-ps-empty-warning-face 'grid-select-empty-warning-face
+  "The warning font for the empty cells in the select grid.")
 
 ;; Persp-Switch grid-select settings
 (defvar persp-topics-ps-column-width 18
   "Column width for the persp-switch grid-select. If nil, the grid-select
 default is used.")
 
-(defvar persp-topics-ps-grid-face 'persp-topics-grid-face2
+(defvar persp-topics-ps-grid-face 'grid-select-grid-face4
   "The font for the grid persp-switchselect grid.")
 
-(defvar persp-topics-ps-current-face 'persp-topics-current-face2
+(defvar persp-topics-ps-current-face 'grid-select-current-face4
   "The font for the current cell in the persp-switch select grid." )
 
-(defvar persp-topics-ps-empty-face 'persp-topics-empty-face2
+(defvar persp-topics-ps-empty-face 'grid-select-empty-face4
   "The font for the empty cells in the persp-switch select grid.")
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Faces
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(defface persp-topics-current-face
-  '((((background dark)) (:background "#445566"
-                          :foreground "#CCAA99"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "goldenrod")))
-  "*Face used for cell at current position in Grid-select."
-  :group 'persp-topics)
-
-(defface persp-topics-grid-face
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.4)
-    (((class color) (min-colors 88) (background dark))
-     :background "#332233"
-     :foreground "wheat"   ;;"#99BBAA"
-     :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'persp-topics)
-
-(defface persp-topics-empty-face
-  '((t :inherit default :height 1.4))
-  "Face (Larger) for the empty cells in Grid-select."
-  :group 'persp-topics)
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-(defface persp-topics-empty-face3
-  '((t :inherit default :height 1.4))
-  "Face for the the empty cells in Grid-select."
-  :group 'select-grid)
-
-(defface persp-topics-current-face3
-  '((((background dark)) (:background "#999932327777"
-                          :foreground "#77EEEE"
-                          :weight extra-bold
-                          :height 1.4)) ; ~ burgundy / dark magenta
-    (t                   (:background "MediumAquamarine")))
-  "*Face (Larger) used for cell at current position in Grid-select."
-  :group 'select-grid)
-
-(defface persp-topics-grid-face3
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.4)
-    (((class color) (min-colors 88) (background dark))
-     :background "#222244"
-     :foreground "#99BBCC"
-     :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'select-grid)
-
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(defface persp-topics-current-face2
-  '((((background dark)) (:background "#555532325555"
-                          :foreground "MediumAquamarine"
-                          :weight extra-bold
-                          :height 1.4))
-    (t                   (:background "MediumAquamarine")))
-  "*Face used for cell at current position in Grid-select."
-  :group 'persp-topics)
-
-(defface persp-topics-grid-face2
-  '((default :foreground "blue3")
-    (((class color) (min-colors 88) (background light))
-     :background "#ddddff"
-     :height 1.4)
-    (((class color) (min-colors 88) (background dark))
-     :background "#331144"
-     :foreground "wheat"   ;;"#99BBAA"
-     :height 1.4))
-  "Face (Larger) used for cell values in Grid-select."
-  :group 'persp-topics)
-
-(defface persp-topics-empty-face2
-  '((t :inherit default :height 1.4))
-  "Face (Larger) for the empty cells in Grid-select."
-  :group 'persp-topics)
-
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Topic Definitions
@@ -391,12 +319,12 @@ it creates a quick topic using the install-id and path."
 By default only displays inactive topics. Set ALL to true
 to see all Topic names."
   (interactive)
-  (let* ((names (persp-topics-name-list all))
-         (choice (persp-topics-select (append names '(Quick)))))
-    (when choice
-      (if (eq choice 'Quick)
-          (persp-topics-quick-topic)
-        (persp-topics-goto (persp-topics-find :name choice))))))
+  (grid-select-actions+ (persp-topics-name-list all) 'persp-topics-goto
+                        persp-topics-action-list
+                        persp-topics-ts-column-width
+                        persp-topics-ts-grid-face
+                        persp-topics-ts-current-face
+                        persp-topics-ts-empty-face))
 
 (defun persp-topics-persp-switch+ ()
   "The same as persp-switch but with defineable actions.
@@ -412,39 +340,16 @@ you are done with."
                         persp-topics-ps-empty-face))
 
 (defun persp-topics-persp-kill ()
-  "A function to select and kill perspectectives."
+  "A recursive function to select and kill perspectives."
   (interactive)
-  (grid-select-actions+ (persp-names) 'persp-kill nil
-                        persp-topics-ps-column-width
-                        persp-topics-ps-grid-face
-                        persp-topics-ps-current-face
-                        persp-topics-ps-empty-face))
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Input functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-(defun persp-topics-select (items)
-  "A central select function for a list of ITEMS.
-Uses the function defined in persp-topics-select-fn to prompt for a selection
-of an item. Reasonable chocies are, grid-select, and persp-topics-select-list.
-The last will give the usual \='completing-read\=' select list."
-  (funcall persp-topics-select-fn items))
-
-(defun persp-topics-grid-select (items)
-  "Use grid-select for selecting a perspective topic"
-  (grid-select items
-               persp-topics-ts-column-width
-               persp-topics-ts-grid-face
-               persp-topics-ts-current-face
-               persp-topics-ts-empty-face))
-
-(defun persp-topics-select-list (items)
-  "Select a perspective topic from the list of known topics."
-  (let ((topic-name (completing-read
-                     "Select: "
-                     items
-                     nil t)))))
+  (message "Choose perspectives to kill.")
+  (when  (grid-select-actions+ (persp-names) 'persp-kill
+                               persp-topics-ps-column-width
+                               persp-topics-ps-column-width
+                               persp-topics-ps-grid-warning-face
+                               persp-topics-ps-current-warning-face
+                               persp-topics-ps-empty-warning-face)
+    (persp-topics-persp-kill)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Template and Quick functions.
@@ -459,7 +364,11 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
 
 (defun persp-topics-select-template ()
   "Give a selection of spawn templates to choose from."
-  (persp-topics-select (persp-topics-quick-template-names)))
+  (grid-select (persp-topics-quick-template-names) nil
+               persp-topics-ts-column-width
+               persp-topics-ts-grid-face
+               persp-topics-ts-current-face
+               persp-topics-ts-empty-face))
 
 (defun persp-topics-quick-topic (&optional name dir template)
   "Switch/create Perspective with NAME.
@@ -473,6 +382,7 @@ All parameters will be prompted for if not given."
                       (persp-topics-select-template))))
     (when (and name dir template)
       (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
+
 (defun persp-topics-find-template (keyword value an-alist)
   "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
   (if (eq (alist-get keyword an-alist) value)
