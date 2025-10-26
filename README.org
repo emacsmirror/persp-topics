@@ -60,9 +60,6 @@ the names indicate a suggested use.
 
 *** Spawn Templates
 
-I just added this, because I had to. It was such an obvious thing to do,
-I couldn't avoid it.
-
 The spawn section of many configurations is exactly the same. For Elisp
 projects I mostly want a =Dired= and an =ielm= buffer. For an Emacs config,
 I want =Dired= and =README.org=. For a less Emacs oriented project I
@@ -75,7 +72,7 @@ you can put whatever definitions you like in there. This is the default
 which is just a test topic to make sure things are working.
 
 The first uses a spawn-template, the second is the original and more explicit way
-of defining a topic. Both templates do exactly the same thing.
+of defining a topic. Both topics do the same thing.
 
 #+begin_src emacs-lisp
 (setq persp-topics
@@ -101,20 +98,38 @@ a one-off quick topic.  This keeps the quick template choices to a minimum while
 also allowing the spawn template list to be as large as wished for.
 
 Here is the test template which you can see is exactly the same as the one
-used in the =test= topic above.  I'm quite happy with my =Emms= template, this translated
-directly from a function which I will never need to look at again.
+used in the =test= topic above.  There are a few templates similar to =dired-eshell-v= they
+are very useful in composing new templates. 
+
+My =Play Emms= template is a nice example of some of the things that can be easily done.
+Notice the =dired-eshell-v= template has a last spawn entry that moves back up to the
+Dired buffer. I always wanted to be in the Dired buffer to start, and this does that.
 
 #+begin_src emacs-lisp
+
 ((:name . test)
- (:quick t)
- (:spawn (((:fn . dired)
-           (:args . "."))
-          ((:shell . ls)
-           (:args . "-lathp | head")
-           (:split-fn . split-window-horizontally)
-           (:move-fn . windmove-right))
-          ((:fn . eshell)
-           (:split-fn . split-window-vertically)))))
+ (:spawn . (((:fn . dired)
+             (:args . "."))
+            ((:shell . ls)
+             (:args . "-lathp | head")
+             (:split-fn . split-window-horizontally)
+             (:move-fn . windmove-right))
+            ((:fn . eshell)
+             (:split-fn . split-window-vertically)))))
+
+
+
+;; split the window below with dired above
+;; and eshell below.
+((:name . dired-eshell-v)
+ (:spawn . (((:fn . dired)
+             (:args . ".")
+             (:split-fn . split-window-right)
+             (:move-fn . windmove-right))
+            ((:fn . eshell)
+             (:split-fn . split-window-below)
+             (:move-fn . windmove-down))
+            ((:move-fn . windmove-up)))))
 
 ((:name . Emms)
  (:spawn . (((:fn . emms-ext-start-music-daemon))
@@ -128,32 +143,23 @@ directly from a function which I will never need to look at again.
 
 ** Multiple spawn templates
 
-Yesterday I was looking at my Xmonad topic definition. It loads my xmonad.hs file
-instead of the readme and then it splits the window and does a Dired and an Eshell.
+Some templates load a specific file instead of readme. That was the case with
+my Xmonad Topic definition. Other than that it was the same as many others.
+It opened a Dired and an eshell. My Xmonad topic wasn't the only one like that.
 
-Every topic I had with a special file to load had to be a complete and unique definition.
-Even if most of it was the same as all others.
+The solution was to allow a spawn template in a spawn entry.
+It was a simple thing to recursively load any spawn templates found.
 
-Today I woke up with the idea that a spawn template could specify a spawn template.
-Ten minutes later, it could. A spawn entry will no longer complain if there is no function
-or shell, so it can just split windows or move around. After all the specified functions are
-called, if it has a =:spawn-template= it will recursively spawn that spawn template.
-
-;;; The topic definition
-((:name . "Xmonad")
- (:dir . "~/play/System/xmonad-setup")
- (:spawn . (((:fn . find-file)
-             (:args . ".xmonad/xmonad.hs")
-             (:spawn-template . dired-eshell-v)))))
-#+end_src
-
-Here is what just happened to the read-me templates.
+Here is what just happened to the generic read-me templates.
 They are both the same, but one opens a README.org,
 and the other a README.md.
 
-Here is an old template, and the new templates.
+Here is an old readme template, and the new templates.
+The test template also became much simpler.
 
 #+begin_src emacs-lisp
+
+;; The original readme md topic.
 ((:name . read-md-dired)
  (:quick . t)
  (:spawn . (((:fn . find-file)
@@ -166,6 +172,11 @@ Here is an old template, and the new templates.
              (:split-fn . split-window-below)
              (:move-fn . windmove-down)))))
 
+;; The new test template is this.
+((:name . test)
+ ( ((:shell . ls)
+    (:args . "-lathp | head")
+    (:spawn-template . dired-eshell-v))))
 
 ;; The new readme template s.
 ((:name . read-org-dired)
@@ -184,10 +195,10 @@ Here is an old template, and the new templates.
 
 Templates are set in the variable =persp-topics-spawn-templates=.
 There are several templates already defined, mostly copied from the more generic parts
-of my own topic configurations which I have not yet switched to using templates.
+of my original topic definitions.
 
-Topics are set in the =persp-topics= variable.
-Composable, recursive spawn-templates have simplified these a lot.
+Topics are set in the =persp-topics= variable.  Here are some of mine.
+Composable, recursive spawn-templates have simplified these a lot. There isn't much to see.
 
 #+begin_src emacs-lisp
 (setq persp-topics
@@ -243,15 +254,18 @@ Composable, recursive spawn-templates have simplified these a lot.
 
 #+end_src
 
-** Getting started.
+** Getting started
 
-To start, put persp-topics in your load-path.  You've already seen what topics and spawn
-templates look like, so here you can make your own, or do as you wish.
+To start, put persp-topics in your load-path. You've already seen what
+topics and spawn templates look like, so here you can make your own, or
+do as you wish.
 
-If you want to keep the default spawn templates just append them to your own
-so yours show up first in the selection lists. There are 3 different font face settings
-which may also wish to adjust by choosing other Faces for persp-topics, persp-switch
-and persp-switch-warning which is for the =persp-topics-persp-kill= grid-select.
+If you want to keep the default spawn templates just append them to your
+own so your *Quick!* templates show up first in the selection in the
+*Quick!* selection list. There are 3 different font face settings which
+may also wish to adjust by choosing other Faces for persp-topics,
+persp-switch and persp-switch-warning which is for the
+=persp-topics-persp-kill= grid-select.
 
 #+begin_src emacs-lisp
 (require 'persp-topics)
@@ -288,8 +302,8 @@ you don't lose the ones already there.
        '(((:name . my-new-spawn-template)
           (:spawn . (((:spawn-template . readme-org)
                      ((:fn . dired)
-                      (:args . ".")
-                      (:split-fn . split-window-right))))))
+                      (:args . "."))
+                     ((:spawn-template . eshell-ielm-v))))
 
        persp-topics-spawn-templates))
 #+end_src
@@ -369,7 +383,7 @@ grid-select.
 (setq persp-topics-ps-empty-warning-face 'persp-topics-empty-warning-face)
 #+END_SRC
 
-** Simple tool, simple code.
+** Simple tool, simple code.|
 
 This is a really simple tool. It could be combined with fancier things.
 if you want. I like that it is simple. There is nothing to manage
@@ -411,6 +425,11 @@ Choosing a topic is a simple grid select by name.
 The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
 called =grid-select=.  There is an additional action =Quick!= which allows the creation of
 quick topics as well, so creating a topic for the task at hand is always easy.
+
+The topics selection only shows inactive topics by default, but can show all Topics
+by setting the variable =persp-topics-show-only-inactive= to nil.
+
+If a topic is active, selecting it simply does a  =persp-switch=.
 
 |Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
 

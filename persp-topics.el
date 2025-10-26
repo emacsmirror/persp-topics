@@ -123,9 +123,8 @@
 (defvar persp-topics-post-topic-create-hook nil
   "hooks to run at the end of creating a perspective.")
 
-(defvar persp-topics-select-fn 'persp-topics-grid-select
-  "The function used to present choices for Persp-topics.
-The default is \='select-grid\='the other choice is \='persp-topics-select-list\='.")
+(defvar persp-topics-show-only-inactive t
+  "Reduce the persp-topics menu by removing active topics.")
 
 (defvar persp-topics-persp-switch-action-list '((Topics! . persp-topics-select-and-go)
                                     (Quick! . persp-topics-quick-topic)
@@ -245,24 +244,35 @@ default is used.")
                      (:split-fn . split-window-below)
                      (:move-fn . windmove-down))
                     ((:move-fn . windmove-up)))) )
-        
-        ;; split the window below with dired above
-        ;; and eshell below.
-        ((:name . dired-eshell-v)
+        ;; This leaves the scratch buffer on the left
+        ;; and splits dired and ielm on the right.
+        ((:name . dired-ielm)
          (:spawn . (((:fn . dired)
                      (:args . ".")
                      (:split-fn . split-window-right)
                      (:move-fn . windmove-right))
-                    ((:fn . eshell)
+                    ((:fn . ielm)
                      (:split-fn . split-window-below)
                      (:move-fn . windmove-down))
-                    ((:move-fn . windmove-up)))))
+                    ((:move-fn . windmove-up)))) )
+        
+        ;; split the window below with eshell above
+        ;; and ielm below.
+        ((:name . eshell-ielm-v)
+         (:spawn . (((:fn . eshell)
+                     (:args . ".")
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right))
+                    ((:fn . ielm)
+                     (:split-fn . split-window-below)
+                     (:move-fn . windmove-down))
+                    ((:move-fn . windmove-up))))
 
-        ;; dired and eshell with magit.
-        ((:name . dired-magit)
-         (:quick t)
-         (:spawn . ((:spawn-template . dired-eshell)
-                    ((:fn . magit-status)))))
+         ;; dired and eshell with magit.
+         ((:name . dired-magit)
+          (:quick t)
+          (:spawn . ((:spawn-template . dired-eshell)
+                     ((:fn . magit-status))))))
         
         ((:name . Mu4e)
          (:spawn . (((:fn . mu4e)))))
@@ -319,12 +329,15 @@ it creates a quick topic using the install-id and path."
 By default only displays inactive topics. Set ALL to true
 to see all Topic names."
   (interactive)
-  (grid-select-actions+ (persp-topics-name-list all) 'persp-topics-goto
-                        persp-topics-action-list
-                        persp-topics-ts-column-width
-                        persp-topics-ts-grid-face
-                        persp-topics-ts-current-face
-                        persp-topics-ts-empty-face))
+  (let (show-all (or all
+                     (not persp-topics-show-only-inactive)))
+    (message "Select a Topic and go.")
+    (grid-select-actions+ (persp-topics-name-list show-all) 'persp-topics-goto
+                          persp-topics-action-list
+                          persp-topics-ts-column-width
+                          persp-topics-ts-grid-face
+                          persp-topics-ts-current-face
+                          persp-topics-ts-empty-face)))
 
 (defun persp-topics-persp-switch+ ()
   "The same as persp-switch but with defineable actions.
@@ -332,6 +345,7 @@ By default the actions are Topics, Quick and Kill. This makes it easy to
 select a topic and go, create a new quick topic or kill a perspective
 you are done with."
   (interactive)
+  (message "Switch Perspectives.")
   (grid-select-actions+ (persp-names) 'persp-switch
                         persp-topics-persp-switch-action-list
                         persp-topics-ps-column-width
@@ -342,7 +356,7 @@ you are done with."
 (defun persp-topics-persp-kill ()
   "A recursive function to select and kill perspectives."
   (interactive)
-  (message "Choose perspectives to kill.")
+  (message "Kill perspectives.")
   (when  (grid-select-actions+ (persp-names) 'persp-kill
                                nil
                                persp-topics-ps-column-width
