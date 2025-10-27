@@ -349,7 +349,7 @@ success.  This doesn't work either.
 
 ** Perspective Switch
 
-There is a nice grid-select version of =persp-switch= called =persp-topics-persp-switch+=.
+There is a nice grid-select version of =persp-switch= called =persp-topics-persp-switch=.
 It presents a grid select of the active perspectives. Additionally it adds action choices
 to the selection.  These choices are defined in an grid-select action list and are
 set in the variable =persp-topics-persp-switch-actions=.  You can change them
@@ -377,7 +377,7 @@ generated select-grids will always look the way you want them to.
 
 Persp-topics has two sets of faces that it gives to Grid-select.
 One set is for grid selects having to do with topic or spawn-template
-selection. The other is for the grid-select used by =persp-topics-persp-switch+=
+selection. The other is for the grid-select used by =persp-topics-persp-switch=
 and =persp-topics-persp-kill=.
 
 The =ts= set is for Topics grid-select. The =ps= set is for Persp-switch
@@ -465,14 +465,14 @@ simply does a  =persp-switch=.
 
 There are a growing number of functions related to perspectives here.
 The primary ones have to do with creating Persp Topics.
-There is also an enhanced =persp-switch= function that also has actions for
+Then =persp-switch= function also has actions for
 the others. So it's possible to access all functionality here with just
-=persp-topics-persp-switch+=.
+=persp-topics-persp-switch=.
 
 - =persp-topics-select-and-go=   Select a topic and create or go to it.
 - =persp-topics-quick-topic=       Create a quick topic on the fly.
-- =persp-topics-persp-switch+= Switch perspectives plus all the other actions.
-- =persp-topics-persp-kill=          Kill a perspective.
+- =persp-topics-persp-switch=    Switch perspectives plus all the other actions.
+- =persp-topics-persp-kill=          Kill a perspectives until cancel.
 
 ** Summary
 

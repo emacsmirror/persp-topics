@@ -273,7 +273,8 @@ default is used.")
          (:spawn . (((:fn . ielm)
                      (:split-fn . split-window-right)
                      (:move-fn . windmove-right))
-                    ((:move-fn . windmove-left)))))
+                    ((:move-fn . windmove-left))
+                    ((:fn . magit-status)))))
 
         ;; dired and eshell with magit.
         ((:name . dired-magit)
@@ -350,7 +351,7 @@ to see all Topic names."
                   :current-face persp-topics-ts-current-face
                   :empty-face persp-topics-ts-empty-face)))
 
-(defun persp-topics-persp-switch+ ()
+(defun persp-topics-persp-switch ()
   "The same as persp-switch but with defineable actions.
 By default the actions are Topics, Quick and Kill. This makes it easy to
 select a topic and go, create a new quick topic or kill a perspective
