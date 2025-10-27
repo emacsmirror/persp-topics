@@ -175,34 +175,6 @@ default is used.")
 (defvar persp-topics-ps-empty-face 'grid-select-empty-face4
   "The font for the empty cells in the persp-switch select grid.")
 
-
-;; Macro to create the history, and most recent ordering to persp-topics
-;; and persp-switch.
-;;
-;; Wrap calls to select grid with (<prefix>-save-<middle>-history ...body )
-;; Wrap the item-list with (<prefix>-recent-<middle>-order item-list)
-
-;; Create functions: persp-topics-save-topics-history and persp-topics-recent-topics-order
-;; The vars: persp-topics-topics-hist-size, persp-topics-hist-file-name and persp-topics-topics-history
-(grid-select-create-history-interface
- "persp-topics"
- "topics"
- "persp-topics-history.el"
- 100
- #'(lambda () (persp-name (persp-curr))))
-
-;; Create functions: persp-topics-save-persp-history and persp-topics-recent-persp-order
-;; The vars: persp-topics-persp-hist-size, persp-topics-persp-file-name and persp-topics-persp-history
-(grid-select-create-history-interface
- "persp-topics"
- "persp"
- "persp-topics-history.el"
- 100
- #'(lambda () (persp-name (persp-curr))))
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-;; Topic Definitions
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 (setq persp-topics
       '(((:name . "test-with-template")
          (:dir . "~/play")
@@ -268,6 +240,7 @@ default is used.")
                      (:split-fn . split-window-below)
                      (:move-fn . windmove-down))
                     ((:move-fn . windmove-up)))) )
+        
         ;; This leaves the scratch buffer on the left
         ;; and splits dired and ielm on the right.
         ((:name . dired-ielm)
@@ -291,6 +264,14 @@ default is used.")
                      (:split-fn . split-window-below)
                      (:move-fn . windmove-down))
                     ((:move-fn . windmove-up))))
+
+         ;; splits the window right, opens ielm there
+         ;; and then moves back.
+         ((:name . ielm-right)
+          (:spawn . (((:fn . ielm)
+                      (:split-fn . split-window-right)
+                      (:move-fn . windmove-right))
+                     ((:move-fn . windmove-left)))))
 
          ;; dired and eshell with magit.
          ((:name . dired-magit)
@@ -344,6 +325,7 @@ it creates a quick topic using the install-id and path."
           (persp-topics-goto topic)
         (persp-topics-quick-topic  install-id install-path)))))
 
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -356,14 +338,15 @@ to see all Topic names."
   (let (show-all (or all
                      (not persp-topics-show-only-inactive)))
     (message "Select a Topic and go.")
-    (persp-topics-save-topics-history
-     (grid-select-actions+ (persp-topics-recent-topics-order (persp-topics-name-list show-all))
-                           'persp-topics-goto
-                           persp-topics-action-list
-                           persp-topics-ts-column-width
-                           persp-topics-ts-grid-face
-                           persp-topics-ts-current-face
-                           persp-topics-ts-empty-face))))
+    (grid-select  :items (persp-topics-name-list show-all)
+                  :action 'persp-topics-goto
+                  :action-list persp-topics-action-list
+                  :history-key :persp-topics
+                  :current-item (persp-current-name)
+                  :column-width persp-topics-ts-column-width
+                  :grid-face persp-topics-ts-grid-face
+                  :current-face persp-topics-ts-current-face
+                  :empty-face persp-topics-ts-empty-face)))
 
 (defun persp-topics-persp-switch+ ()
   "The same as persp-switch but with defineable actions.
@@ -372,25 +355,26 @@ select a topic and go, create a new quick topic or kill a perspective
 you are done with."
   (interactive)
   (message "Switch Perspectives.")
-  (persp-topics-save-persp-history
-   (grid-select-actions+ (persp-topics-recent-persp-order (persp-names))
-                         'persp-switch
-                         persp-topics-persp-switch-action-list
-                         persp-topics-ps-column-width
-                         persp-topics-ps-grid-face
-                         persp-topics-ps-current-face
-                         persp-topics-ps-empty-face)))
+  (grid-select :items  (persp-names)
+               :action 'persp-switch
+               :action-list persp-topics-persp-switch-action-list
+               :column-width persp-topics-ps-column-width
+               :history-key :persp
+               :current-item (persp-current-name)
+               :empty-face persp-topics-ps-grid-face
+               :empty-face persp-topics-ps-current-face
+               :empty-face persp-topics-ps-empty-face))
 
 (defun persp-topics-persp-kill ()
   "A recursive function to select and kill perspectives."
   (interactive)
   (message "Kill perspectives.")
-  (when  (grid-select-actions+ (persp-names) 'persp-kill
-                               nil
-                               persp-topics-ps-column-width
-                               persp-topics-ps-grid-warning-face
-                               persp-topics-ps-current-warning-face
-                               persp-topics-ps-empty-warning-face)
+  (when  (grid-select :items (persp-names)
+                      :action 'persp-kill
+                      :column-width persp-topics-ps-column-width
+                      :grid-face persp-topics-ps-grid-warning-face
+                      :current-face persp-topics-ps-current-warning-face
+                      :empty-face persp-topics-ps-empty-warning-face)
     (persp-topics-persp-kill)))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
