@@ -143,11 +143,14 @@ Dired buffer. I always wanted to be in the Dired buffer to start, and this does 
 ** Spawn templates in spawn templates
 
 Some templates load a specific file instead of readme. That was the case with
-my Xmonad Topic definition. Other than that it was the same as many others.
-It then opened a Dired and an eshell. My Xmonad topic wasn't the only one like that.
+my Xmonad Topic definition. That forced me to write a complete topic definition
+even though it was the same as the others except the file being loaded.
+My Xmonad topic wasn't the only one like that.
 
 The solution was to allow a spawn template in a spawn entry.
 It was a simple thing to recursively load any spawn templates found.
+The new spawn template will be recursively loaded at the end of
+processing for the current spawn entry.
 
 Here is what just happened to the generic read-me templates.
 They are both the same, but one opens a README.org,
@@ -205,7 +208,7 @@ I've changed these a little at a time, pesp-topics makes it easy to figure out b
 I was using a split window configuration with dired and ielm on the right, and my main
 window on the left, but I've realized, I can load the readme, another file, and split the
 window for =ielm=. In some cases that is everything I need access to within a project.
-I'll be on the code file in my last spot ielm will be ready to go and the readme is is
+I'll be on the code file in my last spot, ielm will be ready to go and the readme is is
 in my buffer list. The ielm-right template splits the frame, invokes ielm and moves back
 to the otherside.
 
@@ -282,10 +285,10 @@ topics and spawn templates look like, now you can make your own.
 
 If you want to keep the default spawn templates just append them to your
 own so your *Quick!* templates show up first in the selection in the
-*Quick!* selection list. There are 3 different font face settings which
+*Quick!* selection list. There are 3 different font face settings which you
 may also wish to adjust by choosing other Faces for persp-topics,
 persp-switch and persp-switch-warning which is for the
-=persp-topics-persp-kill= grid-select.
+=persp-topics-persp-kill= grid-select. 
 
 #+begin_src emacs-lisp
 (require 'persp-topics)
@@ -297,8 +300,8 @@ persp-switch and persp-switch-warning which is for the
 #+end_src
 
 Define some topics and put them in =persp-topics=, They can be however you like.
-Use or make some templates as you go. Just append them to your new ones so
-you don't lose the ones already there.
+Use or make some templates as you go. Append the built-in templates to your new ones so
+you don't lose them.
 
 #+begin_src emacs-lisp
 (setq persp-topics
