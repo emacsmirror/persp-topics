@@ -232,6 +232,7 @@ default is used.")
         ;; This leaves the scratch buffer on the left
         ;; and splits dired and ielm on the right.
         ((:name . dired-ielm)
+         (:quick . t)
          (:spawn . (((:fn . dired)
                      (:args . ".")
                      (:split-fn . split-window-right)
@@ -263,21 +264,22 @@ default is used.")
                     ((:fn . ielm)
                      (:split-fn . split-window-below)
                      (:move-fn . windmove-down))
-                    ((:move-fn . windmove-up))))
+                    ((:move-fn . windmove-up)))))
 
-         ;; splits the window right, opens ielm there
-         ;; and then moves back.
-         ((:name . ielm-right)
-          (:spawn . (((:fn . ielm)
-                      (:split-fn . split-window-right)
-                      (:move-fn . windmove-right))
-                     ((:move-fn . windmove-left)))))
+        ;; splits the window right, opens ielm there
+        ;; and then moves back.
+        ((:name . ielm-right)
+         (:quick . t)
+         (:spawn . (((:fn . ielm)
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right))
+                    ((:move-fn . windmove-left)))))
 
-         ;; dired and eshell with magit.
-         ((:name . dired-magit)
-          (:quick t)
-          (:spawn . ((:spawn-template . dired-eshell)
-                     ((:fn . magit-status))))))
+        ;; dired and eshell with magit.
+        ((:name . dired-magit)
+         (:quick . t)
+         (:spawn . ((:spawn-template . dired-eshell)
+                    ((:fn . magit-status)))))
         
         ((:name . Mu4e)
          (:spawn . (((:fn . mu4e)))))
@@ -339,7 +341,7 @@ to see all Topic names."
                       (not persp-topics-show-only-inactive))))
     (message "Select a Topic and go.")
     (grid-select  :items (persp-topics-name-list show-all)
-                  :action 'persp-topics-goto
+                  :action 'persp-topics-goto-named
                   :action-list persp-topics-action-list
                   :history-key :persp-topics
                   :current-item (persp-current-name)
@@ -390,11 +392,11 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
 
 (defun persp-topics-select-template ()
   "Give a selection of spawn templates to choose from."
-  (grid-select (persp-topics-quick-template-names) nil
-               persp-topics-ts-column-width
-               persp-topics-ts-grid-face
-               persp-topics-ts-current-face
-               persp-topics-ts-empty-face))
+  (grid-select :items        (persp-topics-quick-template-names)
+               :column-width persp-topics-ts-column-width
+               :grid-face    persp-topics-ts-grid-face
+               :current-face persp-topics-ts-current-face
+               :empty-face   persp-topics-ts-empty-face))
 
 (defun persp-topics-quick-topic (&optional name dir template)
   "Switch/create Perspective with NAME.
@@ -411,7 +413,7 @@ All parameters will be prompted for if not given."
 
 (defun persp-topics-find-template (keyword value an-alist)
   "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
-  (if (eq (alist-get keyword an-alist) value)
+  (if (equal (alist-get keyword an-alist) value)
       an-alist
     nil))
 
@@ -478,13 +480,18 @@ return the topics names minus the active perspective names."
 ;; Going there.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
+
+(defun persp-topics-goto-named (topic-name)
+  "Go to a topic with TOPIC-NAME."
+  (persp-topics-goto (persp-topics-find topic-name)))
+
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC name given.
 Otherwise create a new perspective with the topic name in the topic
 dir,splitting the frame and spawning the functions according to the
 entries in the spawn list or the spawn-template if given."
 
-  (let-alist (persp-topics-find :name topic)
+  (let-alist topic
     (if (gethash .:name (perspectives-hash))
         (persp-switch .:name)
 
