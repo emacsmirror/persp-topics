@@ -335,8 +335,8 @@ it creates a quick topic using the install-id and path."
 By default only displays inactive topics. Set ALL to true
 to see all Topic names."
   (interactive)
-  (let (show-all (or all
-                     (not persp-topics-show-only-inactive)))
+  (let ((show-all (or all
+                      (not persp-topics-show-only-inactive))))
     (message "Select a Topic and go.")
     (grid-select  :items (persp-topics-name-list show-all)
                   :action 'persp-topics-goto
@@ -361,8 +361,8 @@ you are done with."
                :column-width persp-topics-ps-column-width
                :history-key :persp
                :current-item (persp-current-name)
-               :empty-face persp-topics-ps-grid-face
-               :empty-face persp-topics-ps-current-face
+               :grid-face persp-topics-ps-grid-face
+               :current-face persp-topics-ps-current-face
                :empty-face persp-topics-ps-empty-face))
 
 (defun persp-topics-persp-kill ()
