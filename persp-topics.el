@@ -175,6 +175,30 @@ default is used.")
 (defvar persp-topics-ps-empty-face 'grid-select-empty-face4
   "The font for the empty cells in the persp-switch select grid.")
 
+
+;; Macro to create the history, and most recent ordering to persp-topics
+;; and persp-switch.
+;;
+;; Wrap calls to select grid with (<prefix>-save-<middle>-history ...body )
+;; Wrap the item-list with (<prefix>-recent-<middle>-order item-list)
+
+;; Create functions: persp-topics-save-topics-history and persp-topics-recent-topics-order
+;; The vars: persp-topics-topics-hist-size, persp-topics-hist-file-name and persp-topics-topics-history
+(grid-select-create-history-interface
+ "persp-topics"
+ "topics"
+ "persp-topics-history.el"
+ 100
+ #'(lambda () (persp-name (persp-curr))))
+
+;; Create functions: persp-topics-save-persp-history and persp-topics-recent-persp-order
+;; The vars: persp-topics-persp-hist-size, persp-topics-persp-file-name and persp-topics-persp-history
+(grid-select-create-history-interface
+ "persp-topics"
+ "persp"
+ "persp-topics-history.el"
+ 100
+ #'(lambda () (persp-name (persp-curr))))
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Topic Definitions
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -332,12 +356,14 @@ to see all Topic names."
   (let (show-all (or all
                      (not persp-topics-show-only-inactive)))
     (message "Select a Topic and go.")
-    (grid-select-actions+ (persp-topics-name-list show-all) 'persp-topics-goto
-                          persp-topics-action-list
-                          persp-topics-ts-column-width
-                          persp-topics-ts-grid-face
-                          persp-topics-ts-current-face
-                          persp-topics-ts-empty-face)))
+    (persp-topics-save-topics-history
+     (grid-select-actions+ (persp-topics-recent-topics-order (persp-topics-name-list show-all))
+                           'persp-topics-goto
+                           persp-topics-action-list
+                           persp-topics-ts-column-width
+                           persp-topics-ts-grid-face
+                           persp-topics-ts-current-face
+                           persp-topics-ts-empty-face))))
 
 (defun persp-topics-persp-switch+ ()
   "The same as persp-switch but with defineable actions.
@@ -346,12 +372,14 @@ select a topic and go, create a new quick topic or kill a perspective
 you are done with."
   (interactive)
   (message "Switch Perspectives.")
-  (grid-select-actions+ (persp-names) 'persp-switch
-                        persp-topics-persp-switch-action-list
-                        persp-topics-ps-column-width
-                        persp-topics-ps-grid-face
-                        persp-topics-ps-current-face
-                        persp-topics-ps-empty-face))
+  (persp-topics-save-persp-history
+   (grid-select-actions+ (persp-topics-recent-persp-order (persp-names))
+                         'persp-switch
+                         persp-topics-persp-switch-action-list
+                         persp-topics-ps-column-width
+                         persp-topics-ps-grid-face
+                         persp-topics-ps-current-face
+                         persp-topics-ps-empty-face)))
 
 (defun persp-topics-persp-kill ()
   "A recursive function to select and kill perspectives."
