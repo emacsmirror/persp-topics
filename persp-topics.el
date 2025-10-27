@@ -483,7 +483,7 @@ return the topics names minus the active perspective names."
 
 (defun persp-topics-goto-named (topic-name)
   "Go to a topic with TOPIC-NAME."
-  (persp-topics-goto (persp-topics-find topic-name)))
+  (persp-topics-goto (persp-topics-find :name topic-name)))
 
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC name given.
