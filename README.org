@@ -197,7 +197,6 @@ the =Quick-Perspective= menu.
                         (:spawn-template . dired-eshell-v)))))
   #+end_src
 
-
 ** Some topic configurations
 
 Templates are set in the variable =persp-topics-spawn-templates=.
@@ -288,16 +287,7 @@ own so your *Quick!* templates show up first in the selection in the
 *Quick!* selection list. There are 3 different font face settings which you
 may also wish to adjust by choosing other Faces for persp-topics,
 persp-switch and persp-switch-warning which is for the
-=persp-topics-persp-kill= grid-select. 
-
-#+begin_src emacs-lisp
-(require 'persp-topics)
-
-;; optionally change the selection method.
-;; The default is grid-select.
-
-;; (setq persp-topics-select-fn 'grid-select)
-#+end_src
+=persp-topics-persp-kill= grid-select.
 
 Define some topics and put them in =persp-topics=, They can be however you like.
 Use or make some templates as you go. Append the built-in templates to your new ones so
@@ -330,6 +320,28 @@ you don't lose them.
 
        persp-topics-spawn-templates))
 #+end_src
+
+** A few settings.
+
+Grid select provides the ability to do auto-selection when the number
+of the items in the grid is one.  This can be turned on or off for the perspective
+switching or the topic selection.  Kill continues to require typing [Return].
+
+Another setting =persp-topics-show-only-inactive= causes the select topics list
+to shrink as more topic perspectives become active. This isn't necessary, as
+selecting an active topic just switches to that perspective.
+
+#+begin_src emacs-lisp
+(require 'persp-topics)
+
+(setq persp-topics-persp-switch-auto-select nil)
+
+(setq persp-topics-persp-topics-auto-select nil)
+
+(setq persp-topics-show-only-inactive t)
+
+#+end_src
+
 
 ** Post topic create hook.
 
@@ -465,7 +477,7 @@ simply does a  =persp-switch=.
 
 There are a growing number of functions related to perspectives here.
 The primary ones have to do with creating Persp Topics.
-Then =persp-switch= function also has actions for
+The =persp-switch= function also has actions for
 the others. So it's possible to access all functionality here with just
 =persp-topics-persp-switch=.
 
@@ -473,6 +485,10 @@ the others. So it's possible to access all functionality here with just
 - =persp-topics-quick-topic=       Create a quick topic on the fly.
 - =persp-topics-persp-switch=    Switch perspectives plus all the other actions.
 - =persp-topics-persp-kill=          Kill a perspectives until cancel.
+
+The odd function - doesn't use perspectives. It just spawns templates.
+- =persp-topics-select-template-and-spawn=
+  This function allows any template to be run in the current =default-directory=.
 
 ** Summary
 

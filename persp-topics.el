@@ -153,6 +153,13 @@ and will call the functions given if chosen.")
 The Key values here will be shown along with the active perspective names
 and will call the functions given if chosen.")
 
+(defvar persp-topics-persp-switch-auto-select nil
+  "Turns auto-select on or off for the persp-switch grid-select.")
+
+(defvar persp-topics-persp-topics-auto-select nil
+  "Turns auto-select on or off for the persp-topics grid-selects.
+Affects both topic and template selection.")
+
 ;; Topics grid-select settings
 (defvar persp-topics-ts-column-width nil
   "Column width for `grid-select'. If nil, the `grid-select' default is used.")
@@ -372,6 +379,7 @@ to see all Topic names."
                   :history-key :persp-topics
                   :current-item (persp-current-name)
                   :column-width persp-topics-ts-column-width
+                  :auto-select persp-topics-persp-topics-auto-select
                   :grid-face persp-topics-ts-grid-face
                   :current-face persp-topics-ts-current-face
                   :empty-face persp-topics-ts-empty-face)))
@@ -402,6 +410,7 @@ you are done with."
                :column-width persp-topics-ps-column-width
                :history-key :persp
                :current-item (persp-current-name)
+               :auto-select persp-topics-persp-switch-auto-select
                :grid-face persp-topics-ps-grid-face
                :current-face persp-topics-ps-current-face
                :empty-face persp-topics-ps-empty-face))
@@ -428,6 +437,7 @@ It only spawns the items in the template where ever you are."
   (grid-select  :items (persp-topics-quick-template-names)
                 :action 'persp-topics-spawn-template-in-dir
                 :column-width persp-topics-ts-column-width
+                :auto-select persp-topics-persp-topics-auto-select
                 :grid-face persp-topics-ts-grid-face
                 :current-face persp-topics-ts-current-face
                 :empty-face persp-topics-ts-empty-face))
@@ -447,6 +457,7 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
   "Give a selection of spawn templates to choose from."
   (grid-select :items        (persp-topics-quick-template-names)
                :column-width persp-topics-ts-column-width
+               :auto-select  persp-topics-persp-topics-auto-select
                :grid-face    persp-topics-ts-grid-face
                :current-face persp-topics-ts-current-face
                :empty-face   persp-topics-ts-empty-face))
