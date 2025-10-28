@@ -1,4 +1,4 @@
-;;; persp-topics.el --- Create and use perspective topics.  -*- lexical-binding:t -*-
+;;; persp-topics.el --- Create and use perspective topics  -*- lexical-binding:t -*-
 
 ;; Author: Erica Lina Qi (Zenie) <EricaLinaQi@posteo.com>
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
@@ -88,9 +88,8 @@
 ;;; persp-topics-select-and-go.  This uses another Xmonad inspired Emacs Package
 ;;; called grid-select.
 ;;;
-;;; Setting the variable persp-topics-select-fn allows you to choose between
-;;; persp-topics-grid-selecct and persp-topics-select-list which is
-;;; simple a completing-read select list that we are all accustemed to..
+;;; The function persp-topics-persp-switch also gives access to topics, quick topics
+;;; and killing of perspectives.
 ;;;
 ;;; Changing the fonts and column width desired for the topics grid
 ;;; select can be set to the variables persp-topics-ts-grid-face, persp-topics-ts-current-face,
@@ -107,12 +106,28 @@
 ;;; uses the Quick Topic, Filling in the name and path with the repo's
 ;;; install-id and path. It is only necessary to choose a spawn-template.
 ;;;
+;;; The following interactive functions are provided. The persp-switch
+;;; selection also provides choices which lead to the 3 others. Select
+;;; and go provides access to quick topics.
+;;;
+;;;  persp-topics-persp-switch
+;;;  persp-topics-select-and-go
+;;;  persp-topics-quick-topic
+;;;  persp-topics-persp-kill
+;;;
+;;;  The following function does not use perspectives but allows
+;;;  persp-topic-templates to be run without creating a perspective.
+;;;  The default is to use the `default-directory' but the non interactive
+;;;  function `persp-topics-spawn-in-dir' allows any template to be spawned in the directory
+;;;  given.
+;;;
+;;;  persp-topics-select-template-and-spawn
+
 ;;; Code:
 
 (require 'perspective)
 (require 'grid-select)
 (require 'map)
-
 
 (defvar persp-topics nil
   "A list of perspective topics for the use of creating perspectives.")
@@ -121,15 +136,15 @@
   "A list of spawn templates for common window and applications.")
 
 (defvar persp-topics-post-topic-create-hook nil
-  "hooks to run at the end of creating a perspective.")
+  "Hooks to run at the end of creating a perspective.")
 
 (defvar persp-topics-show-only-inactive t
-  "Reduce the persp-topics menu by removing active topics.")
+  "Reduce the `persp-topics' menu by removing active topics.")
 
 (defvar persp-topics-persp-switch-action-list '((Topics! . persp-topics-select-and-go)
                                     (Quick! . persp-topics-quick-topic)
                                     (Kill! . persp-topics-persp-kill))
-  "The action list to append to the persp-topics-persp-switch grid-select.
+  "The action list to append to the `persp-topics-persp-switch' `grid-select'.
 The Key values here will be shown along with the active perspective names
 and will call the functions given if chosen.")
 
@@ -140,7 +155,7 @@ and will call the functions given if chosen.")
 
 ;; Topics grid-select settings
 (defvar persp-topics-ts-column-width nil
-  "Column width for grid-select. If nil, the grid-select default is used.")
+  "Column width for `grid-select'. If nil, the `grid-select' default is used.")
 
 (defvar persp-topics-ts-grid-face 'grid-select-grid-face3
   "The font for the grid select grid.")
@@ -163,17 +178,17 @@ and will call the functions given if chosen.")
 
 ;; Persp-Switch grid-select settings
 (defvar persp-topics-ps-column-width 18
-  "Column width for the persp-switch grid-select. If nil, the grid-select
-default is used.")
+  "Column width for the `persp-switch' `grid-select'.
+If nil, the `grid-select' default is used.")
 
 (defvar persp-topics-ps-grid-face 'grid-select-grid-face4
   "The font for the grid persp-switchselect grid.")
 
 (defvar persp-topics-ps-current-face 'grid-select-current-face4
-  "The font for the current cell in the persp-switch select grid.")
+  "The font for the current cell in the `persp-switch' select grid.")
 
 (defvar persp-topics-ps-empty-face 'grid-select-empty-face4
-  "The font for the empty cells in the persp-switch select grid.")
+  "The font for the empty cells in the `persp-switch' select grid.")
 
 (setq persp-topics
       '(((:name . "test-with-template")
@@ -196,8 +211,7 @@ default is used.")
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 (setq persp-topics-spawn-templates
-      '(
-        ((:name . read-org-dired)
+      '(((:name . read-org-dired)
          (:quick . t)
          (:spawn . (((:spawn-template . readme.org))
                     ((:spawn-template . dired-eshell-v)))))
@@ -214,7 +228,18 @@ default is used.")
         ((:name . readme.md)
          (:spawn . (((:fn . find-file)
                      (:args . "README.md")))))
+
+        ;; Convert the md to org and read that.
+        ((:name . readme.org-coerce)
+         (:spawn . (((:spawn-template . readme.md->org))
+                    ((:spawn-template . readme.org)))))
         
+        ;; A pandoc script to convert readme.md to readme.org
+        ;; Org is so much prettier and better.
+        ((:name . readme.md->org)
+         (:spawn . (((:shell . "pandoc")
+                     (:args . " -f markdown -t org -o readme.org readme.md")))))
+
         ((:name . elisp-dev)
          (:quick . t)
          (:spawn . (((:spawn-template . readme.org))
@@ -351,8 +376,21 @@ to see all Topic names."
                   :current-face persp-topics-ts-current-face
                   :empty-face persp-topics-ts-empty-face)))
 
+(defun persp-topics-quick-topic (&optional name dir template)
+  "Switch/create Perspective with NAME.
+On creation use DIR as the working directory.
+TEMPLATE indicates the Spawn template to use.
+All parameters will be prompted for if not given."
+  (interactive)
+  (let ((name (or name (read-no-blanks-input "Perspective Name: ")))
+        (dir (or dir (read-directory-name "Default Directory: ")))
+        (template (or template
+                      (persp-topics-select-quick-template))))
+    (when (and name dir template)
+      (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
+
 (defun persp-topics-persp-switch ()
-  "The same as persp-switch but with defineable actions.
+  "The same as `persp-switch' but with defineable actions.
 By default the actions are Topics, Quick and Kill. This makes it easy to
 select a topic and go, create a new quick topic or kill a perspective
 you are done with."
@@ -380,6 +418,20 @@ you are done with."
                       :empty-face persp-topics-ps-empty-warning-face)
     (persp-topics-persp-kill)))
 
+(defun persp-topics-select-template-and-spawn ()
+  "Select a topic template and spawn it.
+Uses the `default-directory' of the current buffer.
+This does not do anything with perspectives.
+It only spawns the items in the template where ever you are."
+  (interactive)
+  (message "Spawn a topic template.")
+  (grid-select  :items (persp-topics-quick-template-names)
+                :action 'persp-topics-spawn-template-in-dir
+                :column-width persp-topics-ts-column-width
+                :grid-face persp-topics-ts-grid-face
+                :current-face persp-topics-ts-current-face
+                :empty-face persp-topics-ts-empty-face))
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Template and Quick functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -391,26 +443,13 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
         (cons :dir dir)
         (cons :spawn-template template-name)))
 
-(defun persp-topics-select-template ()
+(defun persp-topics-select-quick-template ()
   "Give a selection of spawn templates to choose from."
   (grid-select :items        (persp-topics-quick-template-names)
                :column-width persp-topics-ts-column-width
                :grid-face    persp-topics-ts-grid-face
                :current-face persp-topics-ts-current-face
                :empty-face   persp-topics-ts-empty-face))
-
-(defun persp-topics-quick-topic (&optional name dir template)
-  "Switch/create Perspective with NAME.
-On creation use DIR as the working directory.
-TEMPLATE indicates the Spawn template to use.
-All parameters will be prompted for if not given."
-  (interactive)
-  (let ((name (or name (read-no-blanks-input "Perspective Name: ")))
-        (dir (or dir (read-directory-name "Default Directory: ")))
-        (template (or template
-                      (persp-topics-select-template))))
-    (when (and name dir template)
-      (persp-topics-goto (persp-topics-make-default-topic name dir template)))))
 
 (defun persp-topics-find-template (keyword value an-alist)
   "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
@@ -422,20 +461,30 @@ All parameters will be prompted for if not given."
   "Give a list of the spawn templates disignated as quick."
   (map-values (map-keys (persp-topics-quick-templates))))
 
+(defun persp-topics-template-names ()
+  "Give a list of all the template names."
+  (map-values (map-keys persp-topics-spawn-templates)))
+
 (defun persp-topics-quick-templates ()
   "Give a list of quick the templates."
   (delete nil
-          (mapcar (apply-partially 'persp-topics-find-template :quick t)
+          (mapcar (apply-partially #'persp-topics-find-template :quick t)
                   persp-topics-spawn-templates)))
 
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
-  (alist-get :spawn
-    (car
-     (delete nil
-             (mapcar (apply-partially 'persp-topics-find-template :name name)
-                     persp-topics-spawn-templates)))))
+  (thread-last persp-topics-spawn-templates
+               (mapcar (apply-partially #'persp-topics-find-template
+                                        :name name))
+               (delete nil)
+               car
+               (alist-get :spawn)))
 
+(defun persp-topics-spawn-template (template-name &optional dir)
+  "Spawn a topic template with TEMPLATE-NAME in DIR.
+If DIR is not provided the `default-directory' is used."
+  (let ((dir (dir default-directory)))
+    (persp-topics-spawn-in-dir (persp-topics-get-template template-name) dir)))
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Helpers
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -481,50 +530,57 @@ return the topics names minus the active perspective names."
 ;; Going there.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-
 (defun persp-topics-goto-named (topic-name)
   "Go to a topic with TOPIC-NAME."
   (persp-topics-goto (persp-topics-find :name topic-name)))
 
 (defun persp-topics-goto (topic)
-  "Switch to, or create the perspective of the TOPIC name given.
-Otherwise create a new perspective with the topic name in the topic
-dir,splitting the frame and spawning the functions according to the
-entries in the spawn list or the spawn-template if given."
-
+  "Switch to, or create the perspective of the TOPIC name given."
   (let-alist topic
     (if (gethash .:name (perspectives-hash))
         (persp-switch .:name)
+      (persp-topics-spawn-topic topic))))
 
-      ;; otherwise create it.
-      (progn
-        (persp-switch .:name)
-        (let ((dir (or .:dir
-                       (read-directory-name "Default Directory:")))
-              (spawn-list (or .:spawn
-                              (persp-topics-get-spawn-template .:spawn-template))))
+(defun persp-topics-spawn-topic (topic)
+  "Create a new perspective from the TOPIC definition.
+spawn all functions in dir, using the perspective's scratch buffer
+as the parent buffer to all.
+Splits the frame and spawns the functions according to the
+spawn entries in the TOPIC."
+  (let-alist topic
+    (persp-switch .:name)
+    (let ((dir (or .:dir
+                   (read-directory-name "Default Directory:")))
+          (spawn-list (or .:spawn
+                          (persp-topics-get-spawn-template .:spawn-template))))
 
-          ;; change the default directory for current buffer The current
-          ;; buffer should be this perspective's Scratch buffer.
-          (cd dir)
-          ;; spawn the things.
-          (persp-topics-spawn spawn-list .:name dir)
-          (persp-add-buffer "*Messages*")
-          (run-hooks persp-topics-post-topic-create-hook))))))
+      ;; change the default directory for current buffer The current
+      ;; buffer should be this perspective's Scratch buffer.
+      (cd dir)
+      ;; spawn the things.
+      (persp-topics-spawn-in-dir spawn-list dir)
+      (persp-add-buffer "*Messages*")
+      (run-hooks persp-topics-post-topic-create-hook))))
 
-(defun persp-topics-spawn (spawn-list name dir)
+(defun persp-topics-spawn-in-dir (spawn-list dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.
-NAME is used to construct the name of this perspective's scratch buffer
-which is automatcally created and use as the method of running all other
-functions in what is the perspectives current directory.
-\='default-directory\=' is also set to ensure shell commands also run in
+Set the `default-directory' and create a unique buffer name after the directory name.
+Spawn all entries with that new buffer and directory.
 correct path."
-  (let ((default-directory dir))
-    (with-current-buffer (format "*scratch* (%s)" name)
-      (mapcar (apply-partially 'persp-topics-spawn-entry name dir)
-              spawn-list))))
+  (let* ((default-directory dir)
+         (buffer-name
+          (generate-new-buffer-name
+           (format "*%s*" (file-name-base dir))))
+         (buffer (get-buffer-create buffer-name)))
+    
+    (with-current-buffer buffer
+      (persp-topics-spawn spawn-list))))
 
-(defun persp-topics-spawn-entry (name dir spawn-entry)
+(defun persp-topics-spawn (spawn-list)
+  "Spawn the SPAWN-LIST entries."
+  (mapcar #'persp-topics-spawn-entry spawn-list))
+
+(defun persp-topics-spawn-entry (spawn-entry)
   "Spawn an entry and split the window and move as asked.
 Using the values of SPAWN-ENTRY.
 
@@ -554,8 +610,7 @@ with args or execute an async-shell command with args."
       (async-shell-command (format "%s %s" .:shell .:args))))
 
     (when .:spawn-template
-      (persp-topics-spawn (persp-topics-get-spawn-template .:spawn-template)
-              name dir))))
+      (persp-topics-spawn (persp-topics-get-spawn-template .:spawn-template)))))
 
 (defun persp-topics-list-names ()
   "List the names of all the topics."
