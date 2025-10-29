@@ -57,6 +57,51 @@ wanted to split the window, and then I often needed to move to one of
 the windows before actually running the thing I wanted. At least
 the names indicate a suggested use.
 
+*** Top level keywords
+
+A topic is just an alist. So you can put whatever you want in it. as long as it
+is  cons. The keywords that will be recognized are the following.
+
+- =:name=   The name of the topic
+- =:dir=       The directory to spawn everything in.
+- =:group=  The group name of the topic
+- =:spawn=  The spawn list.
+- =:spawn-template=  A spawn template to use.
+
+*Note:* Well chosen names and group names can significantly impact quick
+selection.  My groups all start with capitol letters.  I try to keep them unique.
+The *action-list* names are also good to keep to a consistent naming scheme.
+The choice is yours,  names make a difference. Give them thought.
+Make your topics and perspectives easy to select.
+
+The group keyword is for categorization. Topics can be selected by their group.
+If select-by-group is turned on, topics without a group will disappear from the
+selections.  They will still appear in the *All!* selection.
+
+Whether you get a select by group is determined in the variable =persp-topics-select-by-group=
+Setting it to true will turn it on.
+
+The *:spawn-template* keyword is the name of a spawn template to spawn.
+
+The *:spawn* key is the spawn list, The spawn list is a list of spawn items which
+have their own keywords.
+
+*** Spawn Entry keywords
+
+A spawn entry is just a few functions to run. You can do about anything.
+
+This is also the order that everything happens when the entry is spawned.
+
+- =prefix-fn=  A function to run before everything else.
+- =split-fn=    A function to split windows
+- =move-fn=  A function to move around.
+- =:fn=           The function  that is the purpose of the Entry
+- =:shell=      A shell funtion to run.
+- =:args=      The argument to give to the *:fn* or the *:shell*.
+- =:spawn-template=   The name of a spawn template to spawn.
+
+There can only be a *fn* or a *shell*. 
+  
 *** Spawn Templates
 
 The spawn section of many configurations is exactly the same. For Elisp
@@ -64,14 +109,23 @@ projects I mostly want a =Dired= and an =ielm= buffer. For an Emacs config,
 I want =Dired= and =README.org=. For a less Emacs oriented project I
 probably want README.md.
 
+A spawn template is just a list of spawn entries and a name.
+
+Spawn template keywords:
+
+- =:name=    The name of the template.
+- =:quick=    If true, the template will appear in the Quick topics selection.
+- =:spawn=   A spawn list of spawn entries.
+
 *** An example or two.
 
-Here are two exaples of what a topic definition looks like. =persp-topics= is just a list, and
-you can put whatever definitions you like in there. This is the default
-which is just a test topic to make sure things are working.
+Here are two examples of what a topic definition looks like.
+=persp-topics= is just a list, and you can put whatever definitions you
+like in there. This is the default which is just a test topic to make
+sure things are working.
 
-The first uses a spawn-template, the second is the original and more explicit way
-of defining a topic. Both topics do the same thing.
+The first uses a spawn-template, the second is the original and more
+explicit way of defining a topic. Both topics do the same thing.
 
 #+begin_src emacs-lisp
 (setq persp-topics
@@ -91,18 +145,20 @@ of defining a topic. Both topics do the same thing.
                      (:split-fn . split-window-vertically)))))))
 #+end_src
 
-A =spawn-template= is simply the spawn section of a topic with a =:name= keyword.
-An additional keyword =:quick= designates a template for use in the creation of
-a one-off quick topics.  This keeps the quick template choices to a minimum while
-also allowing the spawn template list to be as large as wished for.
+A =spawn-template= is simply the spawn section of a topic with a =:name=
+keyword. An additional keyword =:quick= designates a template for use in
+the creation of a one-off quick topics. This keeps the quick template
+choices to a minimum while also allowing the spawn template list to be
+as large as wished for.
 
-Here is the test template which you can see is exactly the same as the one
-used in the =test= topic above.  There are a few templates similar to =dired-eshell-v= they
-are very useful in composing new templates. 
+Here is the test template which you can see is exactly the same as the
+one used in the =test= topic above. There are a few templates similar to
+=dired-eshell-v= they are very useful in composing new templates.
 
-My =Play Emms= template is a nice example of some of the things that can be easily done.
-Notice the =dired-eshell-v= template has a last spawn entry that moves back up to the
-Dired buffer. I always wanted to be in the Dired buffer to start, and this does that.
+My =Play Emms= template is a nice example of some of the things that can
+be easily done. Notice the =dired-eshell-v= template has a last spawn
+entry that moves back up to the Dired buffer. I always wanted to be in
+the Dired buffer to start, and this does that.
 
 #+begin_src emacs-lisp
 
@@ -142,22 +198,21 @@ Dired buffer. I always wanted to be in the Dired buffer to start, and this does 
 
 ** Spawn templates in spawn templates
 
-Some templates load a specific file instead of readme. That was the case with
-my Xmonad Topic definition. That forced me to write a complete topic definition
-even though it was the same as the others except the file being loaded.
-My Xmonad topic wasn't the only one like that.
+Some templates load a specific file instead of readme. That was the case
+with my Xmonad Topic definition. That forced me to write a complete
+topic definition even though it was the same as the others except the
+file being loaded. My Xmonad topic wasn't the only one like that.
 
-The solution was to allow a spawn template in a spawn entry.
-It was a simple thing to recursively load any spawn templates found.
-The new spawn template will be recursively loaded at the end of
-processing for the current spawn entry.
+The solution was to allow a spawn template in a spawn entry. It was a
+simple thing to recursively load any spawn templates found. The new
+spawn template will be recursively loaded at the end of processing for
+the current spawn entry.
 
-Here is what just happened to the generic read-me templates.
-They are both the same, but one opens a README.org,
-and the other a README.md.
+Here is what just happened to the generic read-me templates. They are
+both the same, but one opens a README.org, and the other a README.md.
 
-Here is an old readme template, and the new templates.
-The test template also became much simpler.
+Here is an old readme template, and the new templates. The test template
+also became much simpler.
 
 #+begin_src emacs-lisp
 
@@ -175,8 +230,8 @@ The test template also became much simpler.
              (:move-fn . windmove-down)))))
   #+end_src
 
-The new topics using templates. Notice the =:quick= disignation for their appearance in
-the =Quick-Perspective= menu.  
+The new topics using templates. Notice the =:quick= disignation for their
+appearance in the =Quick-Perspective= menu.
 
 #+begin_src emacs-lisp
 ;; The new test template is this.
@@ -199,25 +254,28 @@ the =Quick-Perspective= menu.
 
 ** Some topic configurations
 
-Templates are set in the variable =persp-topics-spawn-templates=.
-There are several templates already defined, mostly copied from the more generic parts
-of my original topic definitions.
+Templates are set in the variable =persp-topics-spawn-templates=. There
+are several templates already defined, mostly copied from the more
+generic parts of my original topic definitions.
 
-I've changed these a little at a time, pesp-topics makes it easy to figure out better ways.
-I was using a split window configuration with dired and ielm on the right, and my main
-window on the left, but I've realized, I can load the readme, another file, and split the
-window for =ielm=. In some cases that is everything I need access to within a project.
-I'll be on the code file in my last spot, ielm will be ready to go and the readme is is
-in my buffer list. The ielm-right template splits the frame, invokes ielm and moves back
-to the otherside.
+I've changed these a little at a time, pesp-topics makes it easy to
+figure out better ways. I was using a split window configuration with
+dired and ielm on the right, and my main window on the left, but I've
+realized, I can load the readme, another file, and split the window for
+=ielm=. In some cases that is everything I need access to within a
+project. I'll be on the code file in my last spot, ielm will be ready to
+go and the readme is is in my buffer list. The ielm-right template
+splits the frame, invokes ielm and moves back to the otherside.
 
-Topics are set in the =persp-topics= variable.  Here are some of mine.
-Composable, recursive spawn-templates have simplified these a lot. There isn't much to see.
+Topics are set in the =persp-topics= variable. Here are some of mine.
+Composable, recursive spawn-templates have simplified these a lot. There
+isn't much to see.
 
 #+begin_src emacs-lisp
 (setq persp-topics
       '(((:name . "Emacs dev")
          (:dir . "~/play/Emacsn/dev")
+         (:group . Dev)
          (:spawn . (((:spawn-template . readme.org))
                     ((:fn . dired)
                      (:args . "."))
@@ -225,19 +283,23 @@ Composable, recursive spawn-templates have simplified these a lot. There isn't m
         
         ((:name . "Mail")
          (:dir . "~/")
+         (:group . Apps)
          (:spawn . (((:fn . mu4e)))))
         
         ((:name . "Mastodon")
          (:dir . "~/")
+         (:group . Apps)
          (:spawn . (((:fn . mastodon)
                      (:split-fn . split-window-horizontally)))))
         
         ((:name . "Music")
          (:dir . "/home/Music")
+         (:group . Apps)
          (:spawn-template . Play-Emms))
         
         ((:name . "Dotfiles")
          (:dir . "~/play/System/dotfiles")
+         (:group . Sys)
          (:spawn . (((:fn . dired)
                      (:args . "."))
                     ((:fn . dired)
@@ -249,10 +311,12 @@ Composable, recursive spawn-templates have simplified these a lot. There isn't m
         
         ((:name . "emms")
          (:dir . "~/play/Elisp/emms")
+         (:group . Dev)
          (:spawn-template . elisp-dev))
 
         ((:name . "persp-topics")
          (:dir . "~/play/Elisp/persp-topics")
+         (:group . Dev)
          (:spawn . (((:spawn-template . readme.org))
                     ((:fn . find-file)
                      (:args . "persp-topics.el"))
@@ -260,6 +324,7 @@ Composable, recursive spawn-templates have simplified these a lot. There isn't m
                
         ((:name . "grid-select")
          (:dir . "~/play/Elisp/grid-select")
+         (:group . Dev)
          (:spawn . (((:spawn-template . readme.org))
                     ((:fn . find-file)
                      (:args . "grid-select.el"))
@@ -267,10 +332,12 @@ Composable, recursive spawn-templates have simplified these a lot. There isn't m
               
         ((:name . "Flute Stuff")
          (:dir . "~/play/Documents/Flute")
+         (:group . Lib)
          (:spawn-template . dired-eshell))
         
         ((:name . "Xmonad")
          (:dir . "~/play/System/xmonad-setup")
+         (:group . Sys)
          (:spawn . (((:fn . find-file)
                      (:args . ".xmonad/xmonad.hs")
                      (:spawn-template . elisp-dired-v)))))))
@@ -289,9 +356,9 @@ may also wish to adjust by choosing other Faces for persp-topics,
 persp-switch and persp-switch-warning which is for the
 =persp-topics-persp-kill= grid-select.
 
-Define some topics and put them in =persp-topics=, They can be however you like.
-Use or make some templates as you go. Append the built-in templates to your new ones so
-you don't lose them.
+Define some topics and put them in =persp-topics=, They can be however you
+like. Use or make some templates as you go. Append the built-in
+templates to your new ones so you don't lose them.
 
 #+begin_src emacs-lisp
 (setq persp-topics
@@ -323,13 +390,21 @@ you don't lose them.
 
 ** A few settings.
 
-Grid select provides the ability to do auto-selection when the number
-of the items in the grid is one.  This can be turned on or off for the perspective
-switching or the topic selection.  Kill continues to require typing [Return].
+Grid select provides the ability to do auto-selection when the number of
+the items in the grid is one. This can be turned on or off for the
+perspective switching or the topic selection. Kill continues to require
+typing [Return].
 
-Another setting =persp-topics-show-only-inactive= causes the select topics list
-to shrink as more topic perspectives become active. This isn't necessary, as
-selecting an active topic just switches to that perspective.
+Another setting =persp-topics-show-only-inactive= causes the select topics
+list to shrink as more topic perspectives become active. This isn't
+necessary, as selecting an active topic just switches to that
+perspective.
+
+Auto-select values should be nil, 0 or 1 as they are essentially over-rides
+to to the =grid-select= default.
+
+If you wish to have a first topic selection of topic groups you will want to
+set select-by-group to true.
 
 #+begin_src emacs-lisp
 (require 'persp-topics)
@@ -338,7 +413,13 @@ selecting an active topic just switches to that perspective.
 
 (setq persp-topics-persp-topics-auto-select nil)
 
+(setq persp-topics-topics-group-auto-select 1)
+
 (setq persp-topics-show-only-inactive t)
+
+(setq persp-topics-show-only-inactive t)
+
+(setq persp-topics-select-by-group t)
 
 #+end_src
 
@@ -354,28 +435,47 @@ does not see it until you look at it.
 If you use =Popper= you will want to lower that buffer to a popup. The way
 around this is to do a =popper-lower-to-popup= for the =*Messages*= buffer.
 I have tried the various Popper find and update functions without
-success.  This doesn't work either.
+success. This doesn't work either.
 
 (add-hook 'persp-topics-post-topic-create-hook| 
           '(lambda () (popper-lower-to-popup "**Messages**")))
 
 ** Perspective Switch
 
-There is a nice grid-select version of =persp-switch= called =persp-topics-persp-switch=.
-It presents a grid select of the active perspectives. Additionally it adds action choices
-to the selection.  These choices are defined in an grid-select action list and are
-set in the variable =persp-topics-persp-switch-actions=.  You can change them
+There is a nice grid-select version of =persp-switch= called
+=persp-topics-persp-switch=. It presents a grid select of the active
+perspectives. Additionally it adds action choices to the selection.
+These choices are defined in an grid-select action list and are set in
+the variable =persp-topics-persp-switch-actions=. You can change them
 however you like or even set it to nil if you don't want them.
 
-They are appended to the end of the perspective names so they will always be the
-furthest selection from the center.  Using capitalized words and an ! gives warning
-and also allows them to be easily selected by typing !.
+They are appended to the end of the perspective names so they will
+always be the furthest selection from the center. Using capitalized
+words and an ! gives warning and also allows them to be easily selected
+by typing !.
 
 #+begin_src emacs-lisp
 (setq persp-topics-persp-switch-action-list
       '((Topics! . persp-topics-select-and-go)
         (Quick! . persp-topics-quick-topic)
         (Kill! . persp-topics-persp-kill)))
+#+end_src
+
+** More action menus.
+
+There are also action-list settings for the persp-topics and persp-topics-groups.
+This gives the *Quick!* topics choice in all the topics selections and gives an *All!* choice
+in the topic groups selection.
+
+Here are their defaults.
+
+#+begin_src emacs-lisp
+(setq persp-topics-topic-groups-action-list
+      '((Quick! . persp-topics-quick-topic)
+        (All! . persp-topics-select-and-go)))
+
+(setq persp-topics-action-list
+      '((Quick! . persp-topics-quick-topic)))
 #+end_src
 
 ** Font Faces
@@ -456,20 +556,21 @@ choose a spawn template.
 
 ** Selecting a Topic.
 
-Choosing a topic is a simple grid select by name.
-The function =persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
-called =grid-select=.  There is an additional action =Quick!= which allows the creation of
-quick topics as well, so creating a topic for the task at hand is always easy.
+Choosing a topic is a simple grid select by name. The function
+=persp-topics-select-and-go= uses another Xmonad inspired Emacs Package
+called =grid-select=. There is an additional action =Quick!= which allows
+the creation of quick topics as well, so creating a topic for the task
+at hand is always easy.
 
-The topics selection only shows inactive topics by default, but can show all Topics
-by setting the variable =persp-topics-show-only-inactive= to nil.
-In my experience once I've got a few perspectives I prefer using persp-switch to
-go where I want because it's smaller. I can always go to =Topics!= if what I'm looking
-for isn't active yet.  It's also nice that the Topics menu shrinks as you open
-your topics.
+The topics selection only shows inactive topics by default, but can show
+all Topics by setting the variable =persp-topics-show-only-inactive= to
+nil. In my experience once I've got a few perspectives I prefer using
+persp-switch to go where I want because it's smaller. I can always go to
+=Topics!= if what I'm looking for isn't active yet. It's also nice that
+the Topics menu shrinks as you open your topics.
 
-If you do like using the full Topics selection, choosing one that is already open
-simply does a  =persp-switch=.
+If you do like using the full Topics selection, choosing one that is
+already open simply does a =persp-switch=.
 
 |Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
 

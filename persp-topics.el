@@ -141,6 +141,21 @@
 (defvar persp-topics-show-only-inactive t
   "Reduce the `persp-topics' menu by removing active topics.")
 
+(defvar persp-topics-select-by-group t
+  "Select topics by their groups.")
+
+(setq persp-topics-select-by-group t)
+
+(defvar persp-topics-topic-groups-auto-select 1
+  "Turn auto-select on or off for the topic group `grid-select'.
+On is 1 or greater, off is 0 or less, nil lets `grid-select' decide.")
+
+(setq persp-topics-topic-groups-auto-select 1)
+
+(defvar persp-topics-topic-groups-action-list '((Quick! . persp-topics-quick-topic)
+                                    (All! . persp-topics-select-and-go))
+  "Action list for the topic-groups grid-select.")
+
 (defvar persp-topics-persp-switch-action-list '((Topics! . persp-topics-select-and-go)
                                     (Quick! . persp-topics-quick-topic)
                                     (Kill! . persp-topics-persp-kill))
@@ -154,11 +169,13 @@ The Key values here will be shown along with the active perspective names
 and will call the functions given if chosen.")
 
 (defvar persp-topics-persp-switch-auto-select nil
-  "Turns auto-select on or off for the persp-switch grid-select.")
+  "Turns auto-select on or off for the `persp-switch' grid-select.
+On is 1 or greater, off is 0 or less, nil lets `grid-select' decide")
 
 (defvar persp-topics-persp-topics-auto-select nil
-  "Turns auto-select on or off for the persp-topics grid-selects.
-Affects both topic and template selection.")
+  "Turns auto-select on or off for the `persp-topics' grid-selects.
+Affects both topic and template selection.
+On is 1 or greater, off is 0 or less, nil lets `grid-select' decide.")
 
 ;; Topics grid-select settings
 (defvar persp-topics-ts-column-width nil
@@ -365,15 +382,55 @@ it creates a quick topic using the install-id and path."
 ;; Interactive functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-(defun persp-topics-select-and-go (&optional all)
-  "Select a topic and go to or create that perspective.
-By default only displays inactive topics. Set ALL to true
-to see all Topic names."
+(defun persp-topics-select-and-go (&optional group-name all)
+  "Select and go by GROUP-NAME, or the full-list.
+If true ALL will display both active and inactive topics
+over-riding the setting of `persp-topics-show-only-inactive'."
   (interactive)
-  (let ((show-all (or all
-                      (not persp-topics-show-only-inactive))))
+  (let* ((all (or all
+                  (not persp-topics-show-only-inactive)))
+         (names (cond
+                 (group-name (persp-topics-inactive-or-all (persp-topics-names-in-group group-name) all))
+                 (persp-topics-select-by-group (persp-topics-group-names))
+                 (t (persp-topics-inactive-or-all (persp-topics-names persp-topics) all))))
+         
+         (select-by-group (and persp-topics-select-by-group
+                               (not group-name))))
+    
+    (if select-by-group
+        (persp-topics-select-group names)
+      (persp-topics--select-and-go names))))
+
+(defun persp-topics-select-group (names)
+  "Select a topic group of NAMES.
+Creates a select grid for choosing from a list of names in a group.
+Incorporates the group action list and has recent g,wroup history."
+  (message "Select a Topic Group.")
+  (grid-select :items  names
+               :action #'persp-topics-select-and-go
+               :action-list persp-topics-topic-groups-action-list
+               :column-width persp-topics-ts-column-width
+               :history-key :persp-topic-group
+               :auto-select persp-topics-topic-groups-auto-select
+               :grid-face persp-topics-ts-grid-face
+               :current-face persp-topics-ps-current-face
+               :empty-face persp-topics-ts-empty-face))
+
+
+(defun persp-topics--select-and-go (&optional topic-names all)
+  "Select a topic and go to, or create that perspective.
+Use TOPIC-NAMES if given. otherwise retrieve names from `persp-topics'
+By default only displays inactive topics according to
+`persp-topics-show-only-inactive'. Set ALL to true to see all
+Topic names."
+  (interactive)
+  (let* ((names (or topic-names
+                    (inactive-or-all
+                     (persp-topics-names persp-topics)
+                     all))))
+    
     (message "Select a Topic and go.")
-    (grid-select  :items (persp-topics-name-list show-all)
+    (grid-select  :items names
                   :action 'persp-topics-goto-named
                   :action-list persp-topics-action-list
                   :history-key :persp-topics
@@ -462,12 +519,6 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
                :current-face persp-topics-ts-current-face
                :empty-face   persp-topics-ts-empty-face))
 
-(defun persp-topics-find-template (keyword value an-alist)
-  "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
-  (if (equal (alist-get keyword an-alist) value)
-      an-alist
-    nil))
-
 (defun persp-topics-quick-template-names ()
   "Give a list of the spawn templates disignated as quick."
   (map-values (map-keys (persp-topics-quick-templates))))
@@ -478,9 +529,7 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
 
 (defun persp-topics-quick-templates ()
   "Give a list of quick the templates."
-  (delete nil
-          (mapcar (apply-partially #'persp-topics-find-template :quick t)
-                  persp-topics-spawn-templates)))
+  (persp-topics-filter spawn-templates :quick t))
 
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
@@ -524,18 +573,47 @@ If DIR is not provided the `default-directory' is used."
                  (delete nil)
                  car)))
 
-(defun persp-topics-name-list (&optional all)
-  "Give a list of the known topic names.
-If the the value of ALL is true return all topics, otherwise
-return the topics names minus the active perspective names."
-  (let* ((topic-names (mapcar #'(lambda (x) (alist-get :name x))
-                              persp-topics))
-         (inactive-names (seq-difference
-                          topic-names
-                          (persp-names))))
-    (if all
-        topic-names
-      inactive-names)))
+(defun persp-topics-find-template (keyword value an-alist)
+  "Check for KEYWORD VALUE in AN-ALIST, return AN-ALIST if found."
+  (if (equal (alist-get keyword an-alist) value)
+      an-alist
+    nil))
+
+(defun persp-topics-filter (items key value)
+  "Give a list alist ITEMS filtered by KEY and VALUE."
+  (delete nil
+          (mapcar (apply-partially #'persp-topics-find-template key value)
+                  items)))
+
+(defun persp-topics-names (topics)
+  "Given a list of TOPICS return a list of their names."
+  (mapcar #'(lambda (x) (alist-get :name x))
+          topics))
+
+(defun persp-topics-in-group (group)
+  "Filter `persp-topics' by GROUP."
+  (persp-topics-filter persp-topics :group group))
+
+(defun persp-topics-names-in-group (group)
+  "Provide a list of topic names in GROUP."
+  (persp-topics-names (persp-topics-in-group group)))
+
+(defun persp-topics-group-names ()
+  "Give a list of topic group names."
+  (thread-last persp-topics
+               (mapcar #'(lambda (x) (alist-get :group x)))
+               seq-uniq
+               (delete nil)))
+
+(defun persp-topics-inactive-or-all (topic-names &optional all)
+  "Return a list inctive TOPIC-NAMES.
+If ALL is true return all TOPIC-NAMES given."
+  (if (or all
+          (not persp-topics-show-only-inactive))
+      topic-names
+    (seq-difference
+     topic-names
+     (persp-names))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Going there.
