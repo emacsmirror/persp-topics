@@ -252,6 +252,64 @@ appearance in the =Quick-Perspective= menu.
                         (:spawn-template . dired-eshell-v)))))
   #+end_src
 
+
+** README, Markdown or Org
+
+This has been a point of pain. The templates helped this problem but not enough.
+The right template still needed be chosen which is just a pain when choosing
+a quick Template to look at code you've never seen.
+
+I was wading through a long markdown README and I became annoyed.
+
+I coded a readme template that used =pandoc= to convert the markdown
+to Org.  That worked, but kind of klunky.  I wrote some new functions
+to solve the problem for good.
+
+The current solution simply loads the converted org directly into
+a buffer. There is no Org file.  But along the way I created some
+very useful markdown to org conversion functions.
+
+The nice part is that there only really needs to be one =readme= template
+and choosing the right one is no longer a problem.
+
+There is a function to convert a buffer, another a region, They are
+practically the same thing. There is another to convert one file to another,
+and also the one that converts on load. which is used by the
+=persp-topics-find-readme= function used in the templates.
+
+They are all interactive, so they are generally useful I think.
+
+ - =persp-topics-find-readme= - for the templates.
+ - =persp-topics-md-buffer->org= - Because I could.
+ - =persp-topics-md-region->org= - Because it was easy after buffer->org.
+ - =persp-topics-hell-command-on-buffer= - because I needed it above.
+ - =persp-topics-find-file-md-as-org= - Does the work for find-readme.
+ - =persp-topics-md->org=   - converts files. - I started there.
+
+The result of all that is this new template that loads readme files whether
+they are markdown or org and it displays them all in the beauty that is Org.
+
+#+begin_src emacs-lisp
+        ;; Reads either README.md or README.org.
+        ;; Converts markdown to org on load.
+        ;; Requires pandoc.
+        ((:name . readme-dired)
+         (:quick . t)
+         (:spawn . (((:spawn-template . readme))
+                    ((:spawn-template . dired-eshell-v)))))
+        
+        ;; Find a README.md or README.org.
+        ;; if markdown is found, convert it to org
+        ;; on load. Does not create an org file.
+        ((:name . readme)
+         (:quick . t)
+         (:spawn . (((:fn . persp-topics-find-readme)
+                     (:args . t)))))
+
+#+end_src
+ 
+
+  
 ** Some topic configurations
 
 Templates are set in the variable =persp-topics-spawn-templates=. There
@@ -265,7 +323,7 @@ realized, I can load the readme, another file, and split the window for
 =ielm=. In some cases that is everything I need access to within a
 project. I'll be on the code file in my last spot, ielm will be ready to
 go and the readme is is in my buffer list. The ielm-right template
-splits the frame, invokes ielm and moves back to the otherside.
+splits the frame, invokes ielm and moves back to the other side.
 
 Topics are set in the =persp-topics= variable. Here are some of mine.
 Composable, recursive spawn-templates have simplified these a lot. There
@@ -276,7 +334,7 @@ isn't much to see.
       '(((:name . "Emacs dev")
          (:dir . "~/play/Emacsn/dev")
          (:group . Dev)
-         (:spawn . (((:spawn-template . readme.org))
+         (:spawn . (((:spawn-template . readme))
                     ((:fn . dired)
                      (:args . "."))
                     ((:spawn-template . ielm-right)))))
@@ -317,7 +375,7 @@ isn't much to see.
         ((:name . "persp-topics")
          (:dir . "~/play/Elisp/persp-topics")
          (:group . Dev)
-         (:spawn . (((:spawn-template . readme.org))
+         (:spawn . (((:spawn-template . readme))
                     ((:fn . find-file)
                      (:args . "persp-topics.el"))
                     ((:spawn-template . ielm-right)))))
@@ -325,7 +383,7 @@ isn't much to see.
         ((:name . "grid-select")
          (:dir . "~/play/Elisp/grid-select")
          (:group . Dev)
-         (:spawn . (((:spawn-template . readme.org))
+         (:spawn . (((:spawn-template . readme))
                     ((:fn . find-file)
                      (:args . "grid-select.el"))
                     ((:spawn-template . ielm-right)))))
@@ -404,7 +462,8 @@ Auto-select values should be nil, 0 or 1 as they are essentially over-rides
 to to the =grid-select= default.
 
 If you wish to have a first topic selection of topic groups you will want to
-set select-by-group to true.
+set select-by-group to true. Groups without topics will disapear from all but
+the =All!= selection.
 
 #+begin_src emacs-lisp
 (require 'persp-topics)
@@ -435,7 +494,8 @@ does not see it until you look at it.
 If you use =Popper= you will want to lower that buffer to a popup. The way
 around this is to do a =popper-lower-to-popup= for the =*Messages*= buffer.
 I have tried the various Popper find and update functions without
-success. This doesn't work either.
+success. This doesn't work either.  But there is a hook if there is
+a function that will do what we want.
 
 (add-hook 'persp-topics-post-topic-create-hook| 
           '(lambda () (popper-lower-to-popup "**Messages**")))

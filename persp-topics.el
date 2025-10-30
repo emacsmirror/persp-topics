@@ -105,6 +105,20 @@
 ;;; rrepo will use that Topic. If it doesn't find a matching topic it
 ;;; uses the Quick Topic, Filling in the name and path with the repo's
 ;;; install-id and path. It is only necessary to choose a spawn-template.
+;;; 
+;;; In addition to everything else, I wanted a better experience with
+;;; Readme files. Markdown to be specific. The templates have the
+;;; ability to find a README.md or .org and load them as wished.
+;;; I wished for markdown files to be loaded as Org files. So that works.
+;;; Along the way a few other useful functions fell out.
+;;; 
+;;; - find-readme - for the templates.
+;;; - md-buffer->org - Because I could.
+;;; - md-region->org - Because it was easy after buffer->org.
+;;; - shell-command-on-buffer - because I needed it above.
+;;; - find-file-md-as-org  Does the work for find-readme.
+;;; - md->org - converts files. - I started there.
+;;; 
 ;;;
 ;;; The following interactive functions are provided. The persp-switch
 ;;; selection also provides choices which lead to the 3 others. Select
@@ -245,6 +259,22 @@ If nil, the `grid-select' default is used.")
          (:spawn . (((:spawn-template . readme.md))
                     ((:spawn-template . dired-eshell-v)))))
 
+        ;; Reads either README.md or README.org.
+        ;; Converts markdown to org on load.
+        ;; Requires pandoc.
+        ((:name . readme-dired)
+         (:quick . t)
+         (:spawn . (((:spawn-template . readme))
+                    ((:spawn-template . dired-eshell-v)))))
+        
+        ;; Find a README.md or README.org.
+        ;; if markdown is found, convert it to org
+        ;; on load. Does not create an org file.
+        ((:name . readme)
+         (:quick . t)
+         (:spawn . (((:fn . persp-topics-find-readme)
+                     (:args . t)))))
+
         ((:name . readme.org)
          (:spawn . (((:fn . find-file)
                      (:args . "README.org")))))
@@ -253,20 +283,9 @@ If nil, the `grid-select' default is used.")
          (:spawn . (((:fn . find-file)
                      (:args . "README.md")))))
 
-        ;; Convert the md to org and read that.
-        ((:name . readme.org-coerce)
-         (:spawn . (((:spawn-template . readme.md->org))
-                    ((:spawn-template . readme.org)))))
-        
-        ;; A pandoc script to convert readme.md to readme.org
-        ;; Org is so much prettier and better.
-        ((:name . readme.md->org)
-         (:spawn . (((:shell . "pandoc")
-                     (:args . " -f markdown -t org -o readme.org readme.md")))))
-
         ((:name . elisp-dev)
          (:quick . t)
-         (:spawn . (((:spawn-template . readme.org))
+         (:spawn . (((:spawn-template . readme))
                     ((:spawn-template . dired-ielm)))))
         
         ;; dired and eshell side-by-side.
@@ -372,7 +391,7 @@ it creates a quick topic using the install-id and path."
     (interactive)
     (let* ((install-id (rrepo-get-id install-id))
            (install-path (rrepo-installation-path install-id))
-           (topic (persp-topics-find-dir install-path)))
+           (topic (persp-topics-find :dir install-path)))
       (if topic
           (persp-topics-goto topic)
         (persp-topics-quick-topic  install-id install-path)))))
@@ -499,6 +518,126 @@ It only spawns the items in the template where ever you are."
                 :current-face persp-topics-ts-current-face
                 :empty-face persp-topics-ts-empty-face))
 
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; Markdown conversion functions.
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(defun persp-topics-find-readme (&optional convert wrap-preserve)
+  "Try to find a readme file.
+if CONVERT and the file is markdown, and pandoc is installed,
+convert to org and load that instead.
+If WRAP-PRESERVE is t then do so.
+
+This requires `pandoc' to be installed on your system."
+  (interactive)
+  (let* ((is-md (f-file? "README.md"))
+         (is-org (f-file? "README.org"))
+         (convert-it (and is-md convert (not is-org))))
+    
+    (if convert-it
+        (persp-topics-find-file-md-as-org "README.md" wrap-preserve)
+      (if is-org
+          (find-file "README.org")
+        (find-file "README.md")))))
+
+(defun persp-topics-md-region->org (start end &optional wrap-preserve output-buffer)
+  "Convert region from markdown to org"
+  (interactive "r")
+  (let* ((wrap-preserve (if wrap-preserve "--wrap=preserve" ""))
+         (pandoc (format "pandoc -f markdown -t org %s" wrap-preserve))
+         (output-buffer (or output-buffer t)))
+    (shell-command-on-region start end pandoc output-buffer t)))
+
+(defun persp-topics-md-buffer->org (&optional buffer)
+  "Convert a markdown BUFFER to a new org buffer.
+Defaults to converting the current buffer. Creates a new buffer with the
+same name, but with an .org extension."
+  (interactive)
+  (let* ((buffer (or buffer (current-buffer)))
+         (name (buffer-name buffer))
+         (extension (file-name-extension name))
+         (base-name (file-name-base name))
+         (new-name (format "%s.org" base-name)))
+    
+    (if (equal extension "md")
+        (progn
+          (persp-topics-shell-command-on-buffer
+           buffer
+           "pandoc -f markdown -t org" new-name)
+          (pop-to-buffer new-name)
+          (org-mode))
+      (message "Persp-Topics: md->org, Can only convert markdown buffers."))))
+
+(defun persp-topics-shell-command-on-buffer (buffer command &optional output-buffer)
+  "Run shell COMMAND on contents of BUFFER, direct output to OUTPUT-BUFFER."
+  (interactive)
+  (with-current-buffer buffer
+    (shell-command-on-region (point-min) (point-max)
+                             command
+                             output-buffer)))
+
+(defun persp-topics-find-file-md-as-org (filename &optional wrap-preserve)
+  "Find a markdown file with FILENAME, convert and load it as an org file.
+If WRAP-PRESERVE is true then do that.
+If called interactively prompts for a file name.
+If file is not markdown the file is simply loaded.
+If the file is markdown but pandoc is not available then
+the file is loaded as markdown."
+  
+  (interactive
+   (list
+    (read-file-name "File name:")))
+
+  (let ((pandoc (executable-find "pandoc"))
+        (markdown (equal (file-name-extension filename) "md"))))
+  
+  (if (not markdown)
+      (find-file filename)
+    
+    (if (not pandoc)
+        (progn 
+          (message "Persp-Topics: Unable to convert %s without pandoc." filename)
+          (find-file filename))
+
+      (let* ((buffer-name (format "%s.org" (file-name-base filename)) )
+             (wrap-preserve (if wrap-preserve "--wrap=preserve" ""))
+             (pandoc (format "pandoc -f markdown -t org %s %s" wrap-preserve filename)))
+        (with-current-buffer (get-buffer-create buffer-name )
+          (pop-to-buffer buffer-name)
+          (shell-command pandoc buffer-name)
+          (org-mode))))))
+
+(defun persp-topics-md->org (md-file org-file &optional wrap-lines)
+  "Convert MD-FILE to ORG-FILE.
+If WRAP-LINES is t then do so.
+
+This requires `pandoc' to be installed on your system."
+  (interactive
+   (list
+    (read-file-name "Markdown file name:")
+    (read-file-name "Org file name:")))
+  
+  (let* ((pandoc (executable-find "pandoc"))
+         (arg-format "pandoc -f markdown -t org %s -o %s %s")
+         (wrap-lines (if wrap-lines
+                         "--wrap=preserve"
+                       ""))
+         (is-md (f-file? md-file))
+         (convert-it (and pandoc is-md))) 
+
+    (cond ((not is-md)
+           (message
+            "Persp-topics: md->org, file does not exist: %s" md-file))
+          ((not pandoc)
+           (message
+            "Persp-topics: md->org, Cannot convert %s, pandoc not found."
+            md-file)))
+
+    (if convert-it
+        (shell-command
+         (format arg-format wrap-lines org-file md-file)))))  
+
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Template and Quick functions.
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -529,7 +668,7 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
 
 (defun persp-topics-quick-templates ()
   "Give a list of quick the templates."
-  (persp-topics-filter spawn-templates :quick t))
+  (persp-topics-filter persp-topics-spawn-templates :quick t))
 
 (defun persp-topics-get-spawn-template (name)
   "Find the spawn template by NAME."
