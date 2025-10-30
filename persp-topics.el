@@ -183,7 +183,7 @@ The Key values here will be shown along with the active perspective names
 and will call the functions given if chosen.")
 
 (defvar persp-topics-persp-switch-auto-select nil
-  "Turns auto-select on or off for the `persp-switch' grid-select.
+  "Turns auto-select on or off for the `persp-switch' `grid-select'.
 On is 1 or greater, off is 0 or less, nil lets `grid-select' decide")
 
 (defvar persp-topics-persp-topics-auto-select nil
@@ -541,16 +541,23 @@ This requires `pandoc' to be installed on your system."
           (find-file "README.org")
         (find-file "README.md")))))
 
+(defun persp-topics-make-pandoc-cmd (wrap-preserve)
+  "Create the pandoc command for markdown with WRAP-PRESERVE or not."
+  (let ((wrap-preserve (if wrap-preserve "--wrap=preserve" "")))
+    (format "pandoc -f markdown -t org %s" wrap-preserve)))
+
 (defun persp-topics-md-region->org (start end &optional wrap-preserve output-buffer)
-  "Convert region from markdown to org"
+  "Convert region from markdown to org.
+Using the region interface from START to END.
+Adds WRAP-PRESERVE if set. Directs to OUTPUT-BUFFER if given."
   (interactive "r")
-  (let* ((wrap-preserve (if wrap-preserve "--wrap=preserve" ""))
-         (pandoc (format "pandoc -f markdown -t org %s" wrap-preserve))
+  (let* ((pandoc (persp-topics-make-pandoc-cmd  wrap-preserve))
          (output-buffer (or output-buffer t)))
     (shell-command-on-region start end pandoc output-buffer t)))
 
-(defun persp-topics-md-buffer->org (&optional buffer)
+(defun persp-topics-md-buffer->org (&optional buffer wrap-preserve)
   "Convert a markdown BUFFER to a new org buffer.
+If WRAP-PRESERVE is set changes the pandoc command accordingly.
 Defaults to converting the current buffer. Creates a new buffer with the
 same name, but with an .org extension."
   (interactive)
@@ -564,7 +571,7 @@ same name, but with an .org extension."
         (progn
           (persp-topics-shell-command-on-buffer
            buffer
-           "pandoc -f markdown -t org" new-name)
+           (persp-topics-make-pandoc-cmd wrap-preserve) new-name)
           (pop-to-buffer new-name)
           (org-mode))
       (message "Persp-Topics: md->org, Can only convert markdown buffers."))))
@@ -590,23 +597,23 @@ the file is loaded as markdown."
     (read-file-name "File name:")))
 
   (let ((pandoc (executable-find "pandoc"))
-        (markdown (equal (file-name-extension filename) "md"))))
-  
-  (if (not markdown)
-      (find-file filename)
+        (markdown (equal (file-name-extension filename) "md")))
     
-    (if (not pandoc)
-        (progn 
-          (message "Persp-Topics: Unable to convert %s without pandoc." filename)
-          (find-file filename))
+    (if (not markdown)
+        (find-file filename)
+      
+      (if (not pandoc)
+          (progn
+            (message "Persp-Topics: Unable to convert %s without pandoc." filename)
+            (find-file filename))
 
-      (let* ((buffer-name (format "%s.org" (file-name-base filename)) )
-             (wrap-preserve (if wrap-preserve "--wrap=preserve" ""))
-             (pandoc (format "pandoc -f markdown -t org %s %s" wrap-preserve filename)))
-        (with-current-buffer (get-buffer-create buffer-name )
-          (pop-to-buffer buffer-name)
-          (shell-command pandoc buffer-name)
-          (org-mode))))))
+        (let* ((buffer-name (format "%s.org" (file-name-base filename)) )
+               (cmd-format (concat (persp-topics-make-pandoc-cmd wrap-preserve) " %s"))
+               (pandoc (format cmd-format filename)))
+          (with-current-buffer (get-buffer-create buffer-name )
+            (pop-to-buffer buffer-name)
+            (shell-command pandoc buffer-name)
+            (org-mode)))))))
 
 (defun persp-topics-md->org (md-file org-file &optional wrap-lines)
   "Convert MD-FILE to ORG-FILE.
@@ -624,7 +631,7 @@ This requires `pandoc' to be installed on your system."
                          "--wrap=preserve"
                        ""))
          (is-md (f-file? md-file))
-         (convert-it (and pandoc is-md))) 
+         (convert-it (and pandoc is-md)))
 
     (cond ((not is-md)
            (message
@@ -636,7 +643,7 @@ This requires `pandoc' to be installed on your system."
 
     (if convert-it
         (shell-command
-         (format arg-format wrap-lines org-file md-file)))))  
+         (format arg-format wrap-lines org-file md-file)))))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; Template and Quick functions.
