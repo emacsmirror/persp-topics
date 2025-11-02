@@ -155,16 +155,12 @@
 (defvar persp-topics-show-only-inactive t
   "Reduce the `persp-topics' menu by removing active topics.")
 
-(defvar persp-topics-select-by-group t
+(defvar persp-topics-select-by-group nil
   "Select topics by their groups.")
-
-(setq persp-topics-select-by-group t)
 
 (defvar persp-topics-topic-groups-auto-select 1
   "Turn auto-select on or off for the topic group `grid-select'.
 On is 1 or greater, off is 0 or less, nil lets `grid-select' decide.")
-
-(setq persp-topics-topic-groups-auto-select 1)
 
 (defvar persp-topics-topic-groups-action-list '((Quick! . persp-topics-quick-topic)
                                     (All! . persp-topics-select-and-go))
@@ -186,7 +182,7 @@ and will call the functions given if chosen.")
   "Turns auto-select on or off for the `persp-switch' `grid-select'.
 On is 1 or greater, off is 0 or less, nil lets `grid-select' decide")
 
-(defvar persp-topics-persp-topics-auto-select nil
+(defvar persp-topics-auto-select nil
   "Turns auto-select on or off for the `persp-topics' grid-selects.
 Affects both topic and template selection.
 On is 1 or greater, off is 0 or less, nil lets `grid-select' decide.")
@@ -455,7 +451,7 @@ Topic names."
                   :history-key :persp-topics
                   :current-item (persp-current-name)
                   :column-width persp-topics-ts-column-width
-                  :auto-select persp-topics-persp-topics-auto-select
+                  :auto-select persp-topics-auto-select
                   :grid-face persp-topics-ts-grid-face
                   :current-face persp-topics-ts-current-face
                   :empty-face persp-topics-ts-empty-face)))
@@ -513,7 +509,7 @@ It only spawns the items in the template where ever you are."
   (grid-select  :items (persp-topics-quick-template-names)
                 :action 'persp-topics-spawn-template-in-dir
                 :column-width persp-topics-ts-column-width
-                :auto-select persp-topics-persp-topics-auto-select
+                :auto-select persp-topics-auto-select
                 :grid-face persp-topics-ts-grid-face
                 :current-face persp-topics-ts-current-face
                 :empty-face persp-topics-ts-empty-face))
@@ -660,7 +656,7 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
   "Give a selection of spawn templates to choose from."
   (grid-select :items        (persp-topics-quick-template-names)
                :column-width persp-topics-ts-column-width
-               :auto-select  persp-topics-persp-topics-auto-select
+               :auto-select  persp-topics-auto-select
                :grid-face    persp-topics-ts-grid-face
                :current-face persp-topics-ts-current-face
                :empty-face   persp-topics-ts-empty-face))
