@@ -309,7 +309,6 @@ they are markdown or org and it displays them all in the beauty that is Org.
 #+end_src
  
 
-  
 ** Some topic configurations
 
 Templates are set in the variable =persp-topics-spawn-templates=. There

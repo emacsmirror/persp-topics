@@ -329,7 +329,17 @@ If nil, the `grid-select' default is used.")
                      (:split-fn . split-window-below)
                      (:move-fn . windmove-down))
                     ((:move-fn . windmove-up)))))
-
+        
+        ((:name . dired-eshell-v)
+         (:spawn . (((:fn . dired)
+                     (:args . ".")
+                     (:split-fn . split-window-right)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-below)
+                     (:move-fn . windmove-down))
+                    ((:move-fn . windmove-up)))))
+        
         ;; splits the window right, opens ielm there
         ;; and then moves back.
         ((:name . ielm-right)
