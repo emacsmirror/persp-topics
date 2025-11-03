@@ -18,12 +18,12 @@ the next time you ask for it.
 
 ** My itch to be scratched
 
-Persp Topics automates the creation of perpsectives a little bit. I had a few
-generic functions I would use, but there was a litter of variants.
+Persp Topics automates the creation of perpsectives a little bit. I had
+a few generic functions I would use, but there was a litter of variants.
 It wasn't difficult, is was a bit messy. Some tiny change here or there
 to reuse what was practically an exact copy of the same function
-somewhere else. They slowly evolved to be more generic, but still,
-too many functions nearly all alike!
+somewhere else. They slowly evolved to be more generic, but still, too
+many functions nearly all alike!
 
 Topics replaces the need to create new functions, and makes the
 creation and modifications of perspectives easier to manage.
@@ -605,13 +605,55 @@ This allows you to easily get a perspective on the *git clone* you
 just did, or do some other thing, while keeping your perspectives
 organized.
 
-** Rrepo integration.
-There is an additional function for rrepo that allows rrepo to use
-Topics. It will try to look up a topic with the path to the repo's
-install path. If it finds it, rrepo will use that Topic. If it
-doesn't find a matching topic it uses the Quick topic path 
-using the repo's install-id and path so all you need to do is
-choose a spawn template.
+** Integrations
+
+*** Dired integration.
+
+The function =persp-topics-dired-quick-topic= will find a topic or create
+one with quick topics based on the current file  or directory.
+If it can find a Topic definition for that directory it will go to it,
+or create it.  Otherwise it will use =persp-topics-quick-topics=.
+
+If the visited file is a directory, that will be the name and path to
+the new perspective. If it is a file, it will ask if you want to use the
+=current-directory= being visited by =Dired=.  
+
+All that will be left is to choose a topic template.
+
+There is one setting for the behavior of this function. If it happens
+that the base name of the directory matches an existing perspective
+persp-topics can switch to that perspective, or it can ask for a new
+name. If =persp-topics-dired-ask-before-switching= is nil, it will just
+quietly switch.
+
+Heres a =general-define-key= to add Quick-topic to the Dired mode keymap.
+
+#+begin_src emacs-lisp
+  (general-define-key
+    :keymaps 'dired-mode-map
+            "C-c C-p"  'persp-topics-dired-quick-topic)
+
+(setq persp-topics-dired-ask-before-switching nil)
+
+ #+end_src
+
+*** Rrepo integration.
+
+If you have Rrepo, there is a function here that can be mapped to your
+Rrepo-mode-map. =persp-topics-rrepo-persp-this= will search topics by
+their directory to find a match for it's current repo. If it finds one,
+
+rrepo will use that Topic. If it doesn't find a matching topic it uses
+the Quick topic path using the repo's install-id and path so all you
+need to do is choose a spawn template.
+
+Heres a =general-define-key= to add it to your rrepo keymap.
+
+#+begin_src emacs-lisp
+  (general-define-key
+    :keymaps 'rrepo-installed-mode-map
+            "p"  'persp-topics-rrepo-persp-this)
+#+end_src
 
 ** Selecting a Topic.
 

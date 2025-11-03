@@ -141,6 +141,7 @@
 
 (require 'perspective)
 (require 'grid-select)
+(require 'dired)
 (require 'map)
 
 (defvar persp-topics nil
@@ -154,6 +155,14 @@
 
 (defvar persp-topics-show-only-inactive t
   "Reduce the `persp-topics' menu by removing active topics.")
+
+(defvar persp-topics-dired-ask-before-switching nil
+  "Determines the behavior when persp-topics-quick-topic finds an existing perspective.
+This happens if a perspective with the same base name as the file or
+directory being visited already exists.
+
+If true it will ask before switching and allow the input of a new name.
+if false it will simply switch to that perspective.")
 
 (defvar persp-topics-select-by-group nil
   "Select topics by their groups.")
@@ -401,6 +410,50 @@ it creates a quick topic using the install-id and path."
       (if topic
           (persp-topics-goto topic)
         (persp-topics-quick-topic  install-id install-path)))))
+
+
+
+(defun persp-topics-dired-quick-topic ()
+  "In Dired, create a perspective using a Quick-topic.
+If the current entry is a directory use that, if not
+Use the parent directory.
+
+Search persp-topics for the directory, if found go to that topic.
+
+Derive the perspective name from the base of the directory
+If the perspective exists ask to go there or get an unused name.
+
+Finally, do `persp-topics-quick-topic' using the name and directory."
+  (interactive nil dired-mode)
+  (let* ((current-parent (substring dired-directory
+                                    0 (1- (length dired-directory))))
+         (current-file (dired-get-file-for-visit))
+         (directory (if (f-directory? current-file)
+                        current-file
+                      current-parent))
+         (topic (persp-topics-find :dir directory))
+         (persp-name  (file-name-base directory))
+         (is-persp (persp-topics-is-name-a-persp persp-name)))
+    
+    (if topic
+        (persp-topics-goto topic)
+      (if is-persp
+          (if (persp-topics-dired-ask-before-switching)
+              (if (yes-or-no-p
+                   (format "Perspective with name, %s exists. Go there ?" persp-name))
+                  (persp-switch persp-name)
+                (persp-topics-quick-topic (persp-topics-get-unused-persp-name persp-name) directory))
+            (persp-switch persp-name))
+        (persp-topics-quick-topic persp-name directory)))))
+
+(defun persp-topics-get-unused-persp-name (name)
+  "Prompt for a new perspective NAME, ensure it doesn't exist."
+  (let ((new-name (read-no-blanks-input
+                   "Enter Perspective Name: " name)))
+    
+    (if (persp-topics-is-name-a-persp new-name)
+        (persp-topics-get-unused-persp-name new-name)
+      new-name)))
 
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -775,10 +828,14 @@ If ALL is true return all TOPIC-NAMES given."
   "Go to a topic with TOPIC-NAME."
   (persp-topics-goto (persp-topics-find :name topic-name)))
 
+(defun persp-topics-is-name-a-persp (name)
+  "Determine if a perspective with this name exists."
+  (gethash name (perspectives-hash)))
+
 (defun persp-topics-goto (topic)
   "Switch to, or create the perspective of the TOPIC name given."
   (let-alist topic
-    (if (gethash .:name (perspectives-hash))
+    (if (persp-topics-is-name-a-persp .:name)
         (persp-switch .:name)
       (persp-topics-spawn-topic topic))))
 
