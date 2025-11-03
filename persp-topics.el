@@ -23,119 +23,118 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
-;;;
-;;; This code was inspired by Xmonad topics. A topic there is a desktop
-;;; definiton. It has a name, a working directory and a list of things
-;;; that should be run there. The first time you go to that desktop
-;;; everything magically starts up. From then on, you get there the same
-;;; way, but if the desktop is not empty, nothing new happens.
-;;;
-;;; Persp-Topics are similar. They don't exist until you ask for them,
-;;; and when you do they start-up and configure themselves as you've
-;;; defined them. As long as the persp is alive it will just go back to
-;;; it. If you kill the persp then it will be recreated the next time
-;;; you ask for it.
-;;; 
-;;; This automates the creation of perpsectives a little bit. I had a few
-;;; generic functions I would use, but there was a litter of variants.
-;;; This replaces the need to create new functions, and makes them easier
-;;; to manage.
-;;;
-;;; Each topic has a name, path and list of spawn items. A spawn item is
-;;; a function or shell command, arguments, as well as 3 additional
-;;; functions. A prefix function, a split function and a move function
-;;; which occur in that order before the actual function is called with
-;;; any arguments it is given.
-;;;
-;;; There is also a list of spawn-templates which can be shared by
-;;; topics. Instead of specifying :spawn items within each topic
-;;; definition, specify a :spawn-template name. (:spawn-template . <name of
-;;; template>)  A spawn template is as simple as a the spawn section of
-;;; a topic with a name.
-;;;
-;;; The spawn templates enable another feature, Quick Topics. A Quick
-;;; Topic is generated without a definition, on the spot. It only needs a
-;;; name, a directory, and a Spawn template chocie. This makes it easy
-;;; to create a perspective on the random thing you just cloned, or some
-;;; birectory that you haven't gotten around to adding to your topics
-;;; list.
-;;;
-;;;;;; This is a really simple tool. It could be combined with fancier things.
-;;; I like that it is simple. There is nothing to manage
-;;; other than the topic entries, and they do all I need so I don't need
-;;; to write code for each new topic I dream up. It would be easy to plug
-;;; in your own functions to do about anything. Have at it if you like.
-;;;
-;;; Arguments are not fancy for a shell command it's just a string of
-;;; whatever you want. For elisp functions it gets more complicated and
-;;; I didn't worry about it. So far all I want them for is to do a
-;;; find-file or Dired which is just a single string argument.
-;;;
-;;; 
-;;; There might be a better design for this, but this was easy. I like
-;;; the readability of the keywords which make it clear what everything
-;;; is supposed to be doing.
-;;;
-;;; The prefix, split and move functions could easily be misused for
-;;; otherthings, and of course you could write your own functions which
-;;; do all sorts of things. The idea was just to simplify the
-;;; specifications for these things and make it easy to select them.
-;;;
-;;; If you select one that already exists it will just take you there,
-;;; and if it doesn't exist yet then it will create it.
-;;;
-;;; Choosing a topic is a simple select grid by name.
-;;; persp-topics-select-and-go.  This uses another Xmonad inspired Emacs Package
-;;; called grid-select.
-;;;
-;;; The function persp-topics-persp-switch also gives access to topics, quick topics
-;;; and killing of perspectives.
-;;;
-;;; Changing the fonts and column width desired for the topics grid
-;;; select can be set to the variables persp-topics-ts-grid-face, persp-topics-ts-current-face,
-;;; and persp-topics-ts-empty-face, persp-topics-ts-column-width.
-;;;
-;;; Changing the fonts and column width desired for the Persp-switch
-;;; grid select can be set to the variables persp-topics-ps-grid-face,
-;;; persp-topics-ps-current-face, and persp-topics-ps-empty-face, persp-topics-ps-column-width.
-;;;
-;;; If you have Rrepo installed then there is an additional function for
-;;; rrepo that allows rrepo to use Topics. It will try to look up a
-;;; topic with the path to the repo's install path. If it finds it,
-;;; rrepo will use that Topic. If it doesn't find a matching topic it
-;;; uses the Quick Topic, Filling in the name and path with the repo's
-;;; install-id and path. It is only necessary to choose a spawn-template.
-;;; 
-;;; In addition to everything else, I wanted a better experience with
-;;; Readme files. Markdown to be specific. The templates have the
-;;; ability to find a README.md or .org and load them as wished.
-;;; I wished for markdown files to be loaded as Org files. So that works.
-;;; Along the way a few other useful functions fell out.
-;;; 
-;;; - find-readme - for the templates.
-;;; - md-buffer->org - Because I could.
-;;; - md-region->org - Because it was easy after buffer->org.
-;;; - shell-command-on-buffer - because I needed it above.
-;;; - find-file-md-as-org  Does the work for find-readme.
-;;; - md->org - converts files. - I started there.
-;;; 
-;;;
-;;; The following interactive functions are provided. The persp-switch
-;;; selection also provides choices which lead to the 3 others. Select
-;;; and go provides access to quick topics.
-;;;
-;;;  persp-topics-persp-switch
-;;;  persp-topics-select-and-go
-;;;  persp-topics-quick-topic
-;;;  persp-topics-persp-kill
-;;;
-;;;  The following function does not use perspectives but allows
-;;;  persp-topic-templates to be run without creating a perspective.
-;;;  The default is to use the `default-directory' but the non interactive
-;;;  function `persp-topics-spawn-in-dir' allows any template to be spawned in the directory
-;;;  given.
-;;;
-;;;  persp-topics-select-template-and-spawn
+;;
+;; This code was inspired by Xmonad topics. A topic there is a desktop
+;; definiton. It has a name, a working directory and a list of things
+;; that should be run there. The first time you go to that desktop
+;; everything magically starts up. From then on, you get there the same
+;; way, but if the desktop is not empty, nothing new happens.
+;;
+;; Persp-Topics are similar. They don't exist until you ask for them,
+;; and when you do they start-up and configure themselves as you've
+;; defined them. As long as the persp is alive it will just go back to
+;; it. If you kill the persp then it will be recreated the next time
+;; you ask for it.
+;; 
+;; This automates the creation of perpsectives a little bit. I had a few
+;; generic functions I would use, but there was a litter of variants.
+;; This replaces the need to create new functions, and makes them easier
+;; to manage.
+;;
+;; Each topic has a name, path and list of spawn items. A spawn item is
+;; a function or shell command, arguments, as well as 3 additional
+;; functions. A prefix function, a split function and a move function
+;; which occur in that order before the actual function is called with
+;; any arguments it is given.
+;;
+;; There is also a list of spawn-templates which can be shared by
+;; topics. Instead of specifying :spawn items within each topic
+;; definition, specify a :spawn-template name. (:spawn-template . <name of
+;; template>)  A spawn template is as simple as a the spawn section of
+;; a topic with a name.
+;;
+;; The spawn templates enable another feature, Quick Topics. A Quick
+;; Topic is generated without a definition, on the spot. It only needs a
+;; name, a directory, and a Spawn template chocie. This makes it easy
+;; to create a perspective on the random thing you just cloned, or some
+;; birectory that you haven't gotten around to adding to your topics
+;; list.
+;;
+;; This is a really simple tool. It could be combined with fancier things.
+;; I like that it is simple. There is nothing to manage
+;; other than the topic entries, and they do all I need so I don't need
+;; to write code for each new topic I dream up. It would be easy to plug
+;; in your own functions to do about anything. Have at it if you like.
+;;
+;; Arguments are not fancy for a shell command it's just a string of
+;; whatever you want. For elisp functions it gets more complicated and
+;; I didn't worry about it. So far all I want them for is to do a
+;; find-file or Dired which is just a single string argument.
+;;
+;; 
+;; There might be a better design for this, but this was easy. I like
+;; the readability of the keywords which make it clear what everything
+;; is supposed to be doing.
+;;
+;; The prefix, split and move functions could easily be misused for
+;; otherthings, and of course you could write your own functions which
+;; do all sorts of things. The idea was just to simplify the
+;; specifications for these things and make it easy to select them.
+;;
+;; If you select one that already exists it will just take you there,
+;; and if it doesn't exist yet then it will create it.
+;;
+;; Choosing a topic is a simple select grid by name.
+;; persp-topics-select-and-go.  This uses another Xmonad inspired Emacs Package
+;; called grid-select.
+;;
+;; The function persp-topics-persp-switch also gives access to topics, quick topics
+;; and killing of perspectives.
+;;
+;; Changing the fonts and column width desired for the topics grid
+;; select can be set to the variables persp-topics-ts-grid-face, persp-topics-ts-current-face,
+;; and persp-topics-ts-empty-face, persp-topics-ts-column-width.
+;;
+;; Changing the fonts and column width desired for the Persp-switch
+;; grid select can be set to the variables persp-topics-ps-grid-face,
+;; persp-topics-ps-current-face, and persp-topics-ps-empty-face, persp-topics-ps-column-width.
+;;
+;; If you have Rrepo installed then there is an additional function for
+;; rrepo that allows rrepo to use Topics. It will try to look up a
+;; topic with the path to the repo's install path. If it finds it,
+;; rrepo will use that Topic. If it doesn't find a matching topic it
+;; uses the Quick Topic, Filling in the name and path with the repo's
+;; install-id and path. It is only necessary to choose a spawn-template.
+;; 
+;; In addition to everything else, I wanted a better experience with
+;; Readme files. Markdown to be specific. The templates have the
+;; ability to find a README.md or .org and load them as wished.
+;; I wished for markdown files to be loaded as Org files. So that works.
+;; Along the way a few other useful functions fell out.
+;; 
+;; - find-readme - for the templates.
+;; - md-buffer->org - Because I could.
+;; - md-region->org - Because it was easy after buffer->org.
+;; - shell-command-on-buffer - because I needed it above.
+;; - find-file-md-as-org  Does the work for find-readme.
+;; - md->org - converts files. - I started there.
+;; 
+;;;; The following interactive functions are provided. The persp-switch
+;; selection also provides choices which lead to the 3 others. Select
+;; and go provides access to quick topics.
+;;
+;;  persp-topics-persp-switch
+;;  persp-topics-select-and-go
+;;  persp-topics-quick-topic
+;;  persp-topics-persp-kill
+;;
+;;  The following function does not use perspectives but allows
+;;  persp-topic-templates to be run without creating a perspective.
+;;  The default is to use the `default-directory' but the non interactive
+;;  function `persp-topics-spawn-in-dir' allows any template to be spawned in the directory
+;;  given.
+;;
+;;  persp-topics-select-template-and-spawn
 
 ;;; Code:
 
@@ -144,12 +143,6 @@
 (require 'dired)
 (require 'map)
 
-(defvar persp-topics nil
-  "A list of perspective topics for the use of creating perspectives.")
-
-(defvar persp-topics-spawn-templates nil
-  "A list of spawn templates for common window and applications.")
-
 (defvar persp-topics-post-topic-create-hook nil
   "Hooks to run at the end of creating a perspective.")
 
@@ -157,9 +150,10 @@
   "Reduce the `persp-topics' menu by removing active topics.")
 
 (defvar persp-topics-dired-ask-before-switching nil
-  "Determines the behavior when persp-topics-quick-topic finds an existing perspective.
-This happens if a perspective with the same base name as the file or
-directory being visited already exists.
+  "Behavior for `persp-topics-quick-topic' called from Dired.
+What to do when it finds an existing perspective. This happens if a
+perspective with the same base name as the file or directory being
+visited already exists.
 
 If true it will ask before switching and allow the input of a new name.
 if false it will simply switch to that perspective.")
@@ -233,166 +227,169 @@ If nil, the `grid-select' default is used.")
 (defvar persp-topics-ps-empty-face 'grid-select-empty-face4
   "The font for the empty cells in the `persp-switch' select grid.")
 
-(setq persp-topics
-      '(((:name . "test-with-template")
-         (:dir . "~/play")
-         (:spawn-template . test))
+(defvar persp-topics
+  '(((:name . "test-with-template")
+     (:dir . "~/play")
+     (:spawn-template . test))
 
-        ((:name . "test")
-         (:dir . "~/play")
-         (:spawn . (((:fn . dired)
-                     (:args . "."))
-                    ((:shell . ls)
-                     (:args . "-lathp | head")
-                     (:split-fn . split-window-horizontally)
-                     (:move-fn . windmove-right))
-                    ((:fn . eshell)
-                     (:split-fn . split-window-vertically)))))))
+    ((:name . "test")
+     (:dir . "~/play")
+     (:spawn . (((:fn . dired)
+                 (:args . "."))
+                ((:shell . ls)
+                 (:args . "-lathp | head")
+                 (:split-fn . split-window-horizontally)
+                 (:move-fn . windmove-right))
+                ((:fn . eshell)
+                 (:split-fn . split-window-vertically))))))
+  
+  "A list of perspective topics for the use of creating perspectives.")
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-------------------------------------------------------------------
 ;; Spawn Template Definitions
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-------------------------------------------------------------------
 
-(setq persp-topics-spawn-templates
-      '(((:name . read-org-dired)
-         (:quick . t)
-         (:spawn . (((:spawn-template . readme.org))
-                    ((:spawn-template . dired-eshell-v)))))
-        
-        ((:name . read-md-dired)
-         (:quick . t)
-         (:spawn . (((:spawn-template . readme.md))
-                    ((:spawn-template . dired-eshell-v)))))
+(defvar persp-topics-spawn-templates
+  '(((:name . read-org-dired)
+     (:quick . t)
+     (:spawn . (((:spawn-template . readme.org))
+                ((:spawn-template . dired-eshell-v)))))
+    
+    ((:name . read-md-dired)
+     (:quick . t)
+     (:spawn . (((:spawn-template . readme.md))
+                ((:spawn-template . dired-eshell-v)))))
 
-        ;; Reads either README.md or README.org.
-        ;; Converts markdown to org on load.
-        ;; Requires pandoc.
-        ((:name . readme-dired)
-         (:quick . t)
-         (:spawn . (((:spawn-template . readme))
-                    ((:spawn-template . dired-eshell-v)))))
-        
-        ;; Find a README.md or README.org.
-        ;; if markdown is found, convert it to org
-        ;; on load. Does not create an org file.
-        ((:name . readme)
-         (:quick . t)
-         (:spawn . (((:fn . persp-topics-find-readme)
-                     (:args . t)))))
+    ;; Reads either README.md or README.org.
+    ;; Converts markdown to org on load.
+    ;; Requires pandoc.
+    ((:name . readme-dired)
+     (:quick . t)
+     (:spawn . (((:spawn-template . readme))
+                ((:spawn-template . dired-eshell-v)))))
+    
+    ;; Find a README.md or README.org.
+    ;; if markdown is found, convert it to org
+    ;; on load. Does not create an org file.
+    ((:name . readme)
+     (:quick . t)
+     (:spawn . (((:fn . persp-topics-find-readme)
+                 (:args . t)))))
 
-        ((:name . readme.org)
-         (:spawn . (((:fn . find-file)
-                     (:args . "README.org")))))
+    ((:name . readme.org)
+     (:spawn . (((:fn . find-file)
+                 (:args . "README.org")))))
 
-        ((:name . readme.md)
-         (:spawn . (((:fn . find-file)
-                     (:args . "README.md")))))
+    ((:name . readme.md)
+     (:spawn . (((:fn . find-file)
+                 (:args . "README.md")))))
 
-        ((:name . elisp-dev)
-         (:quick . t)
-         (:spawn . (((:spawn-template . readme))
-                    ((:spawn-template . dired-ielm)))))
-        
-        ;; dired and eshell side-by-side.
-        ((:name . dired-eshell)
-         (:quick . t)
-         (:spawn . (((:fn . dired)
-                     (:args . "."))
-                    ((:fn . eshell)
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right)))))
+    ((:name . elisp-dev)
+     (:quick . t)
+     (:spawn . (((:spawn-template . readme))
+                ((:spawn-template . dired-ielm)))))
+    
+    ;; dired and eshell side-by-side.
+    ((:name . dired-eshell)
+     (:quick . t)
+     (:spawn . (((:fn . dired)
+                 (:args . "."))
+                ((:fn . eshell)
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right)))))
 
-        ;; This leaves the scratch buffer on the left
-        ;; and splits dired and ielm on the right.
-        ((:name . dired-ielm)
-         (:quick . t)
-         (:spawn . (((:fn . dired)
-                     (:args . ".")
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right))
-                    ((:fn . ielm)
-                     (:split-fn . split-window-below)
-                     (:move-fn . windmove-down))
-                    ((:move-fn . windmove-up)))) )
-        
-        ;; This leaves the scratch buffer on the left
-        ;; and splits dired and ielm on the right.
-        ((:name . dired-ielm)
-         (:spawn . (((:fn . dired)
-                     (:args . ".")
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right))
-                    ((:fn . ielm)
-                     (:split-fn . split-window-below)
-                     (:move-fn . windmove-down))
-                    ((:move-fn . windmove-up)))) )
-        
-        ;; split the window below with eshell above
-        ;; and ielm below.
-        ((:name . eshell-ielm-v)
-         (:spawn . (((:fn . eshell)
-                     (:args . ".")
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right))
-                    ((:fn . ielm)
-                     (:split-fn . split-window-below)
-                     (:move-fn . windmove-down))
-                    ((:move-fn . windmove-up)))))
-        
-        ((:name . dired-eshell-v)
-         (:spawn . (((:fn . dired)
-                     (:args . ".")
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right))
-                    ((:fn . eshell)
-                     (:split-fn . split-window-below)
-                     (:move-fn . windmove-down))
-                    ((:move-fn . windmove-up)))))
-        
-        ;; splits the window right, opens ielm there
-        ;; and then moves back.
-        ((:name . ielm-right)
-         (:quick . t)
-         (:spawn . (((:fn . ielm)
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right))
-                    ((:move-fn . windmove-left))
-                    ((:fn . magit-status)))))
+    ;; This leaves the scratch buffer on the left
+    ;; and splits dired and ielm on the right.
+    ((:name . dired-ielm)
+     (:quick . t)
+     (:spawn . (((:fn . dired)
+                 (:args . ".")
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:fn . ielm)
+                 (:split-fn . split-window-below)
+                 (:move-fn . windmove-down))
+                ((:move-fn . windmove-up)))) )
+    
+    ;; This leaves the scratch buffer on the left
+    ;; and splits dired and ielm on the right.
+    ((:name . dired-ielm)
+     (:spawn . (((:fn . dired)
+                 (:args . ".")
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:fn . ielm)
+                 (:split-fn . split-window-below)
+                 (:move-fn . windmove-down))
+                ((:move-fn . windmove-up)))) )
+    
+    ;; split the window below with eshell above
+    ;; and ielm below.
+    ((:name . eshell-ielm-v)
+     (:spawn . (((:fn . eshell)
+                 (:args . ".")
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:fn . ielm)
+                 (:split-fn . split-window-below)
+                 (:move-fn . windmove-down))
+                ((:move-fn . windmove-up)))))
+    
+    ((:name . dired-eshell-v)
+     (:spawn . (((:fn . dired)
+                 (:args . ".")
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:fn . eshell)
+                 (:split-fn . split-window-below)
+                 (:move-fn . windmove-down))
+                ((:move-fn . windmove-up)))))
+    
+    ;; splits the window right, opens ielm there
+    ;; and then moves back.
+    ((:name . ielm-right)
+     (:quick . t)
+     (:spawn . (((:fn . ielm)
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:move-fn . windmove-left))
+                ((:fn . magit-status)))))
 
-        ;; dired and eshell with magit.
-        ((:name . dired-magit)
-         (:quick . t)
-         (:spawn . ((:spawn-template . dired-eshell)
-                    ((:fn . magit-status)))))
-        
-        ((:name . Mu4e)
-         (:spawn . (((:fn . mu4e)))))
-        
-        ((:name . Mastodon)
-         (:spawn . (((:fn . mastodon)
-                     (:split-fn . split-window-right)))))
+    ;; dired and eshell with magit.
+    ((:name . dired-magit)
+     (:quick . t)
+     (:spawn . ((:spawn-template . dired-eshell)
+                ((:fn . magit-status)))))
+    
+    ((:name . Mu4e)
+     (:spawn . (((:fn . mu4e)))))
+    
+    ((:name . Mastodon)
+     (:spawn . (((:fn . mastodon)
+                 (:split-fn . split-window-right)))))
 
-        ((:name . Elfeed)
-         (:spawn . (((:fn . elfeed)
-                     (:split-fn . split-window-right)))))
-        
-        ((:name . Play-Emms)
-         (:spawn . (((:fn . emms-ext-start-music-daemon))
-                    ((:fn . emms-browser)
-                     (:split-fn . split-window-right))
-                    ((:fn . emms-playlist-mode-go)
-                     (:split-fn . split-window-right))
-                    ((:fn . emms-lock-queue)))))
-        
-        ((:name . test)
-         ( ((:shell . ls)
-            (:args . "-lathp | head")
-            (:spawn-template . dired-eshell-v))))))
+    ((:name . Elfeed)
+     (:spawn . (((:fn . elfeed)
+                 (:split-fn . split-window-right)))))
+    
+    ((:name . Play-Emms)
+     (:spawn . (((:fn . emms-ext-start-music-daemon))
+                ((:fn . emms-browser)
+                 (:split-fn . split-window-right))
+                ((:fn . emms-playlist-mode-go)
+                 (:split-fn . split-window-right))
+                ((:fn . emms-lock-queue)))))
+    
+    ((:name . test)
+     ( ((:shell . ls)
+        (:args . "-lathp | head")
+        (:spawn-template . dired-eshell-v)))))
 
+  "A list of spawn templates for common window and applications.")
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 ;; For Rrepo keeping it here for now
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 ;; if rrepo is installed create this nice function.
 ;; Assign it to p in Rrepos mode-maps.
@@ -418,7 +415,7 @@ it creates a quick topic using the install-id and path."
 If the current entry is a directory use that, if not
 Use the parent directory.
 
-Search persp-topics for the directory, if found go to that topic.
+Search `persp-topics' for the directory, if found go to that topic.
 
 Derive the perspective name from the base of the directory
 If the perspective exists ask to go there or get an unused name.
@@ -438,7 +435,7 @@ Finally, do `persp-topics-quick-topic' using the name and directory."
     (if topic
         (persp-topics-goto topic)
       (if is-persp
-          (if (persp-topics-dired-ask-before-switching)
+          (if persp-topics-dired-ask-before-switching
               (if (yes-or-no-p
                    (format "Perspective with name, %s exists. Go there ?" persp-name))
                   (persp-switch persp-name)
@@ -455,10 +452,9 @@ Finally, do `persp-topics-quick-topic' using the name and directory."
         (persp-topics-get-unused-persp-name new-name)
       new-name)))
 
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 ;; Interactive functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 (defun persp-topics-select-and-go (&optional group-name all)
   "Select and go by GROUP-NAME, or the full-list.
@@ -494,7 +490,6 @@ Incorporates the group action list and has recent g,wroup history."
                :current-face persp-topics-ps-current-face
                :empty-face persp-topics-ts-empty-face))
 
-
 (defun persp-topics--select-and-go (&optional topic-names all)
   "Select a topic and go to, or create that perspective.
 Use TOPIC-NAMES if given. otherwise retrieve names from `persp-topics'
@@ -503,7 +498,7 @@ By default only displays inactive topics according to
 Topic names."
   (interactive)
   (let* ((names (or topic-names
-                    (inactive-or-all
+                    (persp-topics-inactive-or-all
                      (persp-topics-names persp-topics)
                      all))))
     
@@ -578,9 +573,9 @@ It only spawns the items in the template where ever you are."
                 :empty-face persp-topics-ts-empty-face))
 
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-------------------------------------------------------------------
 ;; Markdown conversion functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-------------------------------------------------------------------
 
 (defun persp-topics-find-readme (&optional convert wrap-preserve)
   "Try to find a readme file.
@@ -704,9 +699,9 @@ This requires `pandoc' to be installed on your system."
         (shell-command
          (format arg-format wrap-lines org-file md-file)))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 ;; Template and Quick functions.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 (defun persp-topics-make-default-topic (name dir template-name)
   "Create a generic topic for temporary use.
@@ -745,28 +740,29 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
                car
                (alist-get :spawn)))
 
-(defun persp-topics-spawn-template (template-name &optional dir)
-  "Spawn a topic template with TEMPLATE-NAME in DIR.
-If DIR is not provided the `default-directory' is used."
-  (let ((dir (dir default-directory)))
-    (persp-topics-spawn-in-dir (persp-topics-get-template template-name) dir)))
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; (defun persp-topics-spawn-template (template-name &optional dir)
+;;   "Spawn a topic template with TEMPLATE-NAME in DIR.
+;; If DIR is not provided the `default-directory' is used."
+;;   (let ((dir (dir default-directory)))
+;;     (persp-topics-spawn-in-dir (persp-topics-get-template template-name) dir)))
+
+;;-----------------------------------------------------------
 ;; Helpers
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 (defun persp-topics-match-dir-v-fn (value)
   "Create a lambda function for comparison of an alist's :dir VALUE."
-  #'(lambda (x)
-      (if (equal (expand-file-name (alist-get :dir x))
-                 value)
-          x nil)))
+  (lambda (x)
+    (if (equal (expand-file-name (alist-get :dir x))
+               value)
+        x nil)))
 
 (defun persp-topics-match-kv-fn (key value)
   "Create a lambda function for comparison of an alist's KEY, VALUE."
-  #'(lambda (x)
-      (if (equal (alist-get key x)
-                 value)
-          x nil)))
+  (lambda (x)
+    (if (equal (alist-get key x)
+               value)
+        x nil)))
 
 (defun persp-topics-find (key value)
   "Find the first topic which has a matching KEY, VALUE pair."
@@ -792,7 +788,7 @@ If DIR is not provided the `default-directory' is used."
 
 (defun persp-topics-names (topics)
   "Given a list of TOPICS return a list of their names."
-  (mapcar #'(lambda (x) (alist-get :name x))
+  (mapcar (lambda (x) (alist-get :name x))
           topics))
 
 (defun persp-topics-in-group (group)
@@ -806,7 +802,7 @@ If DIR is not provided the `default-directory' is used."
 (defun persp-topics-group-names ()
   "Give a list of topic group names."
   (thread-last persp-topics
-               (mapcar #'(lambda (x) (alist-get :group x)))
+               (mapcar (lambda (x) (alist-get :group x)))
                seq-uniq
                (delete nil)))
 
@@ -820,16 +816,16 @@ If ALL is true return all TOPIC-NAMES given."
      topic-names
      (persp-names))))
 
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 ;; Going there.
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;;-----------------------------------------------------------
 
 (defun persp-topics-goto-named (topic-name)
   "Go to a topic with TOPIC-NAME."
   (persp-topics-goto (persp-topics-find :name topic-name)))
 
 (defun persp-topics-is-name-a-persp (name)
-  "Determine if a perspective with this name exists."
+  "Determine if a perspective with this NAME exists."
   (gethash name (perspectives-hash)))
 
 (defun persp-topics-goto (topic)

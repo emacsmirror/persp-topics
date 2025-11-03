@@ -621,7 +621,7 @@ the new perspective. If it is a file, it will ask if you want to use the
 All that will be left is to choose a topic template.
 
 There is one setting for the behavior of this function. If it happens
-that the base name of the directory matches an existing perspective
+that the base name of the directory matches an existing perspective.
 persp-topics can switch to that perspective, or it can ask for a new
 name. If =persp-topics-dired-ask-before-switching= is nil, it will just
 quietly switch.
