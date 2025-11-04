@@ -1,10 +1,10 @@
 * Persp Topics -- Topics for Emacs.
 
-Persp topics is a convenience feature inspired by Xmonad's TopicSpaces.
+Persp topics is a convenience feature inspired by [[https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-TopicSpace.html][Xmonad's TopicSpace]].
 
 ** Inspired by Xmonad
 
-An Xmonad topic is a desktop definition. It has a name, a working
+An Xmonad TopicSpace is a desktop definition. It has a name, a working
 directory and a list of things that should be run there. The first time
 you go to that desktop everything magically starts up. From then on, you
 get there the same way, but if the desktop is not empty, nothing new
@@ -18,7 +18,7 @@ the next time you ask for it.
 
 ** My itch to be scratched
 
-Persp Topics automates the creation of perpsectives a little bit. I had
+Persp Topics automates the creation of perpsectives. I had
 a few generic functions I would use, but there was a litter of variants.
 It wasn't difficult, is was a bit messy. Some tiny change here or there
 to reuse what was practically an exact copy of the same function
@@ -48,14 +48,9 @@ whatever I have imagined for it.
 Each topic has a name, path and list of spawn items. A spawn item is
 a function or shell command, it's arguments, as well as 3 additional
 functions. A prefix function, a split function and a move function
-which occur in that order before the actual spawn function is called with
-any arguments it is given.  I could have just as easily named them
-function1, function2, and function3 and function4-with-args.
-
-But I found that I sometimes want to do something to start, I sometimes
-wanted to split the window, and then I often needed to move to one of
-the windows before actually running the thing I wanted. At least
-the names indicate a suggested use.
+which occur in that order before the actual spawn =:fn= or =:shell= function
+is called with any arguments it is given.  A spawn entry can also
+have a =:spawn-template=.
 
 *** Top level keywords
 
@@ -69,45 +64,48 @@ is  cons. The keywords that will be recognized are the following.
 - =:spawn-template=  A spawn template to use.
 
 *Note:* Well chosen names and group names can significantly impact quick
-selection.  My groups all start with capitol letters.  I try to keep them unique.
-The *action-list* names are also good to keep to a consistent naming scheme.
+selection.  My groups all start with capitol letters.  I try to keep the letters unique.
 The choice is yours,  names make a difference. Give them thought.
 Make your topics and perspectives easy to select.
 
-The group keyword is for categorization. Topics can be selected by their group.
-If select-by-group is turned on, topics without a group will disappear from the
-selections.  They will still appear in the *All!* selection.
+The group keyword is for categorization. Topics can be selected by their
+group. If =persp-topics-select-by-group= is turned on, When choosing topic
+a group selection will appear first, allowing the choice of a group or
+*ALL!*. Topics without a group will only appear in the *All!* selection.
 
-Whether you get a select by group is determined in the variable =persp-topics-select-by-group=
-Setting it to true will turn it on.
+Whether you get a select by group is determined in the variable
+=persp-topics-select-by-group= Setting it to true will turn it on.
 
 The *:spawn-template* keyword is the name of a spawn template to spawn.
 
 The *:spawn* key is the spawn list, The spawn list is a list of spawn items which
 have their own keywords.
 
+It usually makes sense to use =:spawn= a the topic level, and then have a list
+of =:spawn-templates:= mixed with other things.
+
 *** Spawn Entry keywords
 
-A spawn entry is just a few functions to run. You can do about anything.
+A spawn entry is just a few functions to run. You can do anything.
 
 This is also the order that everything happens when the entry is spawned.
 
 - =prefix-fn=  A function to run before everything else.
 - =split-fn=    A function to split windows
 - =move-fn=  A function to move around.
-- =:fn=           The function  that is the purpose of the Entry
-- =:shell=      A shell funtion to run.
-- =:args=      The argument to give to the *:fn* or the *:shell*.
+- Function or Shell.
+    - =:fn=           The function  that is the purpose of the Entry
+    - =:shell=      A shell funtion to run.
+- =:args=      The arguments to give to the *:fn* or the *:shell*.
 - =:spawn-template=   The name of a spawn template to spawn.
 
-There can only be a *fn* or a *shell*. 
+There can only be a =:fn= or a =:shell=, mostly because there is only one =:args=. 
   
 *** Spawn Templates
 
 The spawn section of many configurations is exactly the same. For Elisp
-projects I mostly want a =Dired= and an =ielm= buffer. For an Emacs config,
-I want =Dired= and =README.org=. For a less Emacs oriented project I
-probably want README.md.
+projects I mostly want to load the readme, a file,  and an =ielm= buffer. For
+an Emacs config, I want =Dired= and =README.org=.
 
 A spawn template is just a list of spawn entries and a name.
 
@@ -172,8 +170,6 @@ the Dired buffer to start, and this does that.
             ((:fn . eshell)
              (:split-fn . split-window-vertically)))))
 
-
-
 ;; split the window below with dired above
 ;; and eshell below.
 ((:name . dired-eshell-v)
@@ -208,28 +204,6 @@ simple thing to recursively load any spawn templates found. The new
 spawn template will be recursively loaded at the end of processing for
 the current spawn entry.
 
-Here is what just happened to the generic read-me templates. They are
-both the same, but one opens a README.org, and the other a README.md.
-
-Here is an old readme template, and the new templates. The test template
-also became much simpler.
-
-#+begin_src emacs-lisp
-
-;; The original readme md topic.
-((:name . read-md-dired)
- (:quick . t)
- (:spawn . (((:fn . find-file)
-             (:args . "README.md"))
-            ((:fn . dired)
-             (:args . ".")
-             (:split-fn . split-window-right)
-             (:move-fn . windmove-right))
-            ((:fn . eshell)
-             (:split-fn . split-window-below)
-             (:move-fn . windmove-down)))))
-  #+end_src
-
 The new topics using templates. Notice the =:quick= disignation for their
 appearance in the =Quick-Perspective= menu.
 
@@ -240,32 +214,44 @@ appearance in the =Quick-Perspective= menu.
     (:args . "-lathp | head")
     (:spawn-template . dired-eshell-v))))
 
-;; The new readme template s.
-((:name . read-org-dired)
+;; The new readme-dired template.  Reads org or md.
+((:name . readme-dired)
   (:quick . t)
-  (:spawn . (((:spawn-template . readme.org)
+  (:spawn . (((:spawn-template . readme)
                        (:spawn-template . dired-eshell-v)))))
-        
-((:name . read-md-dired)
-  (:quick . t)
-   (:spawn . (((:spawn-template . readme.md)
-                        (:spawn-template . dired-eshell-v)))))
-  #+end_src
 
+    ((:name . dired-eshell-v)
+     (:spawn . (((:fn . dired)
+                 (:args . ".")
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:fn . eshell)
+                 (:split-fn . split-window-below)
+                 (:move-fn . windmove-down))
+                ((:move-fn . windmove-up)))))
+
+    ;; Find a README.md or README.org.
+    ;; if markdown is found, convert it to org
+    ;; on load. Does not create an org file.
+    ((:name . readme)
+     (:quick . t)
+     (:spawn . (((:fn . persp-topics-find-readme)
+                 (:args . t)))))
+  #+end_src
 
 ** README, Markdown or Org
 
-This has been a point of pain. The templates helped this problem but not enough.
-The right template still needed be chosen which is just a pain when choosing
-a quick Template to look at code you've never seen.
+This has been a point of pain. The templates helped this problem but not
+enough. The right template for a README.org or README.md still needed be
+chosen which is just a pain when choosing a quick Template to look at
+code you've never seen. Two versions of the same template was also not
+desireable.
 
-I was wading through a long markdown README and I became annoyed.
+*** Pandoc
 
-I coded a readme template that used =pandoc= to convert the markdown
-to Org.  That worked, but kind of klunky.  I wrote some new functions
-to solve the problem for good.
+[[https://pandoc.org][Pandoc]] can, and did, solve this problem.
 
-The current solution simply loads the converted org directly into
+Persp-topics simply loads the converted org directly into
 a buffer. There is no Org file.  But along the way I created some
 very useful markdown to org conversion functions.
 
@@ -284,28 +270,32 @@ They are all interactive, so they are generally useful I think.
  - =persp-topics-md-region->org= - Because it was easy after buffer->org.
  - =persp-topics-hell-command-on-buffer= - because I needed it above.
  - =persp-topics-find-file-md-as-org= - Does the work for find-readme.
- - =persp-topics-md->org=   - converts files. - I started there.
+ - =persp-topics-md->org=   - converts files. - I started here.
 
-The result of all that is this new template that loads readme files whether
-they are markdown or org and it displays them all in the beauty that is Org.
+The result of all that is this new template that loads readme files
+whether they are markdown or org and it displays them all in the beauty
+that is Org if that is what you want.
 
 #+begin_src emacs-lisp
-        ;; Reads either README.md or README.org.
-        ;; Converts markdown to org on load.
-        ;; Requires pandoc.
-        ((:name . readme-dired)
-         (:quick . t)
-         (:spawn . (((:spawn-template . readme))
-                    ((:spawn-template . dired-eshell-v)))))
-        
-        ;; Find a README.md or README.org.
-        ;; if markdown is found, convert it to org
-        ;; on load. Does not create an org file.
-        ((:name . readme)
-         (:quick . t)
-         (:spawn . (((:fn . persp-topics-find-readme)
-                     (:args . t)))))
+;; Reads either README.md or README.org.
+;; Converts markdown to org on load.
+;; Requires pandoc.
+((:name . readme-dired)
+ (:quick . t)
+ (:spawn . (((:spawn-template . readme))
+            ((:spawn-template . dired-eshell-v)))))
 
+;; Find a README.md or README.org.
+;; if markdown is found, convert it to org
+;; on load. Does not create an org file.
+((:name . readme)
+ (:quick . t)
+ (:spawn . (((:fn . persp-topics-find-readme)
+             (:args . t)))))
+
+;; Dont care. Find the readme md or org.
+((:name . readme.org.md)
+ (:spawn . (((:fn . persp-topics-find-readme)))))
 #+end_src
  
 
@@ -315,22 +305,13 @@ Templates are set in the variable =persp-topics-spawn-templates=. There
 are several templates already defined, mostly copied from the more
 generic parts of my original topic definitions.
 
-I've changed these a little at a time, pesp-topics makes it easy to
-figure out better ways. I was using a split window configuration with
-dired and ielm on the right, and my main window on the left, but I've
-realized, I can load the readme, another file, and split the window for
-=ielm=. In some cases that is everything I need access to within a
-project. I'll be on the code file in my last spot, ielm will be ready to
-go and the readme is is in my buffer list. The ielm-right template
-splits the frame, invokes ielm and moves back to the other side.
-
 Topics are set in the =persp-topics= variable. Here are some of mine.
 Composable, recursive spawn-templates have simplified these a lot. There
 isn't much to see.
 
 #+begin_src emacs-lisp
 (setq persp-topics
-      '(((:name . "Emacs dev")
+      '(((:name . "Zenies Emacs")
          (:dir . "~/play/Emacsn/dev")
          (:group . Dev)
          (:spawn . (((:spawn-template . readme))
@@ -338,39 +319,6 @@ isn't much to see.
                      (:args . "."))
                     ((:spawn-template . ielm-right)))))
         
-        ((:name . "Mail")
-         (:dir . "~/")
-         (:group . Apps)
-         (:spawn . (((:fn . mu4e)))))
-        
-        ((:name . "Mastodon")
-         (:dir . "~/")
-         (:group . Apps)
-         (:spawn . (((:fn . mastodon)
-                     (:split-fn . split-window-horizontally)))))
-        
-        ((:name . "Music")
-         (:dir . "/home/Music")
-         (:group . Apps)
-         (:spawn-template . Play-Emms))
-        
-        ((:name . "Dotfiles")
-         (:dir . "~/play/System/dotfiles")
-         (:group . Sys)
-         (:spawn . (((:fn . dired)
-                     (:args . "."))
-                    ((:fn . dired)
-                     (:args . "bin")
-                     (:split-fn . split-window-right)
-                     (:move-fn . windmove-right))
-                    ((:fn . magit-status)
-                     (:args . ".")))))
-        
-        ((:name . "emms")
-         (:dir . "~/play/Elisp/emms")
-         (:group . Dev)
-         (:spawn-template . elisp-dev))
-
         ((:name . "persp-topics")
          (:dir . "~/play/Elisp/persp-topics")
          (:group . Dev)
@@ -379,25 +327,22 @@ isn't much to see.
                      (:args . "persp-topics.el"))
                     ((:spawn-template . ielm-right)))))
                
-        ((:name . "grid-select")
-         (:dir . "~/play/Elisp/grid-select")
-         (:group . Dev)
-         (:spawn . (((:spawn-template . readme))
-                    ((:fn . find-file)
-                     (:args . "grid-select.el"))
-                    ((:spawn-template . ielm-right)))))
-              
-        ((:name . "Flute Stuff")
-         (:dir . "~/play/Documents/Flute")
-         (:group . Lib)
-         (:spawn-template . dired-eshell))
+        ((:name . "Mail")
+         (:dir . "~/")
+         (:group . Logiciels)
+         (:spawn . (((:fn . mu4e)))))
+        
+        ((:name . "Music")
+         (:dir . "/home/Music")
+         (:group . Logiciels)
+         (:spawn-template . Play-Emms))
         
         ((:name . "Xmonad")
-         (:dir . "~/play/System/xmonad-setup")
          (:group . Sys)
+         (:dir . "~/play/System/xmonad-setup")
          (:spawn . (((:fn . find-file)
                      (:args . ".xmonad/xmonad.hs")
-                     (:spawn-template . elisp-dired-v)))))))
+                     (:spawn-template . dired-eshell-v)))))
 
 #+end_src
 
@@ -478,9 +423,7 @@ the =All!= selection.
 (setq persp-topics-show-only-inactive t)
 
 (setq persp-topics-select-by-group t)
-
 #+end_src
-
 
 ** Post topic create hook.
 
@@ -492,9 +435,11 @@ does not see it until you look at it.
 
 If you use =Popper= you will want to lower that buffer to a popup. The way
 around this is to do a =popper-lower-to-popup= for the =*Messages*= buffer.
+
+*This doesn't work* for it's intended use. I still need figure this out.
 I have tried the various Popper find and update functions without
 success. This doesn't work either.  But there is a hook if there is
-a function that will do what we want.
+a function that will do what is neded, it can be called.
 
 (add-hook 'persp-topics-post-topic-create-hook| 
           '(lambda () (popper-lower-to-popup "**Messages**")))
@@ -508,10 +453,10 @@ These choices are defined in an grid-select action list and are set in
 the variable =persp-topics-persp-switch-actions=. You can change them
 however you like or even set it to nil if you don't want them.
 
-They are appended to the end of the perspective names so they will
+Actions are appended to the end of the perspective names so they will
 always be the furthest selection from the center. Using capitalized
-words and an ! gives warning and also allows them to be easily selected
-by typing !.
+words and an *!* gives warning and also allows them to be easily selected
+by typing *!*.
 
 #+begin_src emacs-lisp
 (setq persp-topics-persp-switch-action-list
@@ -586,12 +531,8 @@ to write code for each new topic I dream up.
 
 Arguments are not fancy for a shell command it's just a string of
 whatever you want. The example above actually does a pipe into a head
-with no problems. For elisp functions it gets more complicated and I
-didn't worry about it. Spawn just does a *(funcall fn args)* I should
-maybe do an apply instead, but so far it's not important.
-
-I've only expected a =dired= or =find-file= on a single argument
-and this works fine for that.
+with no problems. For elisp functions it splits the args and does an apply.
+Single, non-string, args like *t* are turned into  list.
 
 ** A quick Topic in a pinch.
 
@@ -639,7 +580,7 @@ Heres a =general-define-key= to add Quick-topic to the Dired mode keymap.
 
 *** Rrepo integration.
 
-If you have Rrepo, there is a function here that can be mapped to your
+If you have [[https://codeberg.org/ZeniesQis/rrepo.git][Rrepo]], there is a function here that can be mapped to your
 Rrepo-mode-map. =persp-topics-rrepo-persp-this= will search topics by
 their directory to find a match for it's current repo. If it finds one,
 
@@ -705,13 +646,13 @@ Using it is a really nice experience and configuring it is easy too.
 
 Each spawn item has 4 possible functions and a spawn template.
 Originally, it was in recognition that most things wanted to split a window,
-move, and run something. Many don't do that.
+move, and run something.
 
 Of course you could write your own functions which do all
 sorts of things. The idea was just to simplify the specifications for
 perspectives and make it easy to select, create and manage them.
 
-** Contribitions accepted.
+** Contributions accepted.
 
 If you have ideas about how to make this better, or some code you'd like
 to contribute or templates to share I'm open to suggestions and new
