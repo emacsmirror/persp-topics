@@ -1,0 +1,849 @@
+\input texinfo    @c -*- texinfo -*-
+@c %**start of header
+@setfilename README.info
+@settitle 
+@documentencoding UTF-8
+@documentlanguage en
+@c %**end of header
+
+@dircategory Misc
+@direntry
+* (README).             .
+@end direntry
+
+@finalout
+@titlepage
+@title 
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@end titlepage
+
+@contents
+
+@ifnottex
+@node Top
+@top 
+@end ifnottex
+
+@menu
+* Persp Topics -- Topics for Emacs.: Persp Topics -- Topics for Emacs. 
+
+@detailmenu
+--- The Detailed Node Listing ---
+
+Persp Topics -- Topics for Emacs.
+
+* Inspired by Xmonad::
+* My itch to be scratched::
+* What I wanted.: What I wanted. 
+* What is a topic ?::
+* Spawn templates in spawn templates::
+* README, Markdown or Org: README Markdown or Org. 
+* Some topic configurations::
+* Getting started::
+* A few settings.: A few settings. 
+* Post topic create hook.: Post topic create hook. 
+* Perspective Switch::
+* More action menus.: More action menus. 
+* Font Faces::
+* Simple tool, simple code.|: Simple tool simple code|. 
+* A quick Topic in a pinch.: A quick Topic in a pinch. 
+* Integrations::
+* Selecting a Topic.: Selecting a Topic. 
+* The functions to Use.: The functions to Use. 
+* Summary::
+* Contributions accepted.: Contributions accepted. 
+
+What is a topic ?
+
+* Top level keywords::
+* Spawn Entry keywords::
+* Spawn Templates::
+* An example or two.: An example or two. 
+
+README, Markdown or Org
+
+* Pandoc::
+
+Integrations
+
+* Dired integration.: Dired integration. 
+* Rrepo integration.: Rrepo integration. 
+
+@end detailmenu
+@end menu
+
+@node Persp Topics -- Topics for Emacs
+@chapter Persp Topics -- Topics for Emacs.
+
+Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io/xmonad-docs/xmonad-contrib/XMonad-Actions-TopicSpace.html, Xmonad's TopicSpace}.
+
+@menu
+* Inspired by Xmonad::
+* My itch to be scratched::
+* What I wanted.: What I wanted. 
+* What is a topic ?::
+* Spawn templates in spawn templates::
+* README, Markdown or Org: README Markdown or Org. 
+* Some topic configurations::
+* Getting started::
+* A few settings.: A few settings. 
+* Post topic create hook.: Post topic create hook. 
+* Perspective Switch::
+* More action menus.: More action menus. 
+* Font Faces::
+* Simple tool, simple code.|: Simple tool simple code|. 
+* A quick Topic in a pinch.: A quick Topic in a pinch. 
+* Integrations::
+* Selecting a Topic.: Selecting a Topic. 
+* The functions to Use.: The functions to Use. 
+* Summary::
+* Contributions accepted.: Contributions accepted. 
+@end menu
+
+@node Inspired by Xmonad
+@section Inspired by Xmonad
+
+An Xmonad TopicSpace is a desktop definition. It has a name, a working
+directory and a list of things that should be run there. The first time
+you go to that desktop everything magically starts up. From then on, you
+get there the same way, but if the desktop is not empty, nothing new
+happens.
+
+Persp-Topics are similar. They don't exist until you ask for them,
+when you do they start-up and configure themselves as you've
+defined them. As long as the perspective is alive choosing the topic again
+will just go back to it. If you kill the perspective then it will be recreated
+the next time you ask for it.
+
+@node My itch to be scratched
+@section My itch to be scratched
+
+Persp Topics automates the creation of perpsectives. I had
+a few generic functions I would use, but there was a litter of variants.
+It wasn't difficult, is was a bit messy. Some tiny change here or there
+to reuse what was practically an exact copy of the same function
+somewhere else. They slowly evolved to be more generic, but still, too
+many functions nearly all alike!
+
+Topics replaces the need to create new functions, and makes the
+creation and modifications of perspectives easier to manage.
+
+@node What I wanted
+@section What I wanted.
+
+Mostly all I ever wanted was to split some windows, open a file or two,
+run dired, eshell, or ielm or start up some other Repl. I wanted these things
+to all happen in the directory I've chosen for my working directory.
+Sometimes I want to run something in the shell. Or split some
+windows between Org and something else.
+
+Running Mu4e, or splitting a frame 4 ways for 4 different ERC channels
+is also pretty normal.  
+
+Persp topics is a very simple solution to all of these things. It's not
+fancy, and its simplicity certainly makes it open to uses beyond
+whatever I have imagined for it.
+
+@node What is a topic ?
+@section What is a topic ?
+
+Each topic has a name, path and list of spawn items. A spawn item is
+a function or shell command, it's arguments, as well as 3 additional
+functions. A prefix function, a split function and a move function
+which occur in that order before the actual spawn @samp{:fn} or @samp{:shell} function
+is called with any arguments it is given.  A spawn entry can also
+have a @samp{:spawn-template}.
+
+@menu
+* Top level keywords::
+* Spawn Entry keywords::
+* Spawn Templates::
+* An example or two.: An example or two. 
+@end menu
+
+@node Top level keywords
+@subsection Top level keywords
+
+A topic is just an alist. So you can put whatever you want in it. as long as it
+is  cons. The keywords that will be recognized are the following.
+
+@itemize
+@item
+@samp{:name}   The name of the topic
+@item
+@samp{:dir}       The directory to spawn everything in.
+@item
+@samp{:group}  The group name of the topic
+@item
+@samp{:spawn}  The spawn list.
+@item
+@samp{:spawn-template}  A spawn template to use.
+@end itemize
+
+@strong{Note:} Well chosen names and group names can significantly impact quick
+selection.  My groups all start with capitol letters.  I try to keep the letters unique.
+The choice is yours,  names make a difference. Give them thought.
+Make your topics and perspectives easy to select.
+
+The group keyword is for categorization. Topics can be selected by their
+group. If @samp{persp-topics-select-by-group} is turned on, When choosing topic
+a group selection will appear first, allowing the choice of a group or
+@strong{ALL@!}. Topics without a group will only appear in the @strong{All!} selection.
+
+Whether you get a select by group is determined in the variable
+@samp{persp-topics-select-by-group} Setting it to true will turn it on.
+
+The @strong{:spawn-template} keyword is the name of a spawn template to spawn.
+
+The @strong{:spawn} key is the spawn list, The spawn list is a list of spawn items which
+have their own keywords.
+
+It usually makes sense to use @samp{:spawn} a the topic level, and then have a list
+of @samp{:spawn-templates:} mixed with other things.
+
+@node Spawn Entry keywords
+@subsection Spawn Entry keywords
+
+A spawn entry is just a few functions to run. You can do anything.
+
+This is also the order that everything happens when the entry is spawned.
+
+@itemize
+@item
+@samp{prefix-fn}  A function to run before everything else.
+@item
+@samp{split-fn}    A function to split windows
+@item
+@samp{move-fn}  A function to move around.
+@item
+Function or Shell.
+@itemize
+@item
+@samp{:fn}           The function  that is the purpose of the Entry
+@item
+@samp{:shell}      A shell funtion to run.
+@end itemize
+@item
+@samp{:args}      The arguments to give to the @strong{:fn} or the @strong{:shell}.
+@item
+@samp{:spawn-template}   The name of a spawn template to spawn.
+@end itemize
+
+There can only be a @samp{:fn} or a @samp{:shell}, mostly because there is only one @samp{:args}.
+
+@node Spawn Templates
+@subsection Spawn Templates
+
+The spawn section of many configurations is exactly the same. For Elisp
+projects I mostly want to load the readme, a file,  and an @samp{ielm} buffer. For
+an Emacs config, I want @samp{Dired} and @samp{README.org}.
+
+A spawn template is just a list of spawn entries and a name.
+
+Spawn template keywords:
+
+@itemize
+@item
+@samp{:name}    The name of the template.
+@item
+@samp{:quick}    If true, the template will appear in the Quick topics selection.
+@item
+@samp{:spawn}   A spawn list of spawn entries.
+@end itemize
+
+@node An example or two
+@subsection An example or two.
+
+Here are two examples of what a topic definition looks like.
+@samp{persp-topics} is just a list, and you can put whatever definitions you
+like in there. This is the default which is just a test topic to make
+sure things are working.
+
+The first uses a spawn-template, the second is the original and more
+explicit way of defining a topic. Both topics do the same thing.
+
+@lisp
+(setq persp-topics
+      '(((:name . "test-with-template")
+         (:dir . "~/play")
+         (:spawn-template . test))
+
+        ((:name . "test")
+         (:dir . "~/play")
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:shell . ls)
+                     (:args . "-lathp | head")
+                     (:split-fn . split-window-horizontally)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-vertically)))))))
+@end lisp
+
+A @samp{spawn-template} is simply the spawn section of a topic with a @samp{:name}
+keyword. An additional keyword @samp{:quick} designates a template for use in
+the creation of a one-off quick topics. This keeps the quick template
+choices to a minimum while also allowing the spawn template list to be
+as large as wished for.
+
+Here is the test template which you can see is exactly the same as the
+one used in the @samp{test} topic above. There are a few templates similar to
+@samp{dired-eshell-v} they are very useful in composing new templates.
+
+My @samp{Play Emms} template is a nice example of some of the things that can
+be easily done. Notice the @samp{dired-eshell-v} template has a last spawn
+entry that moves back up to the Dired buffer. I always wanted to be in
+the Dired buffer to start, and this does that.
+
+@lisp
+
+((:name . test)
+ (:spawn . (((:fn . dired)
+             (:args . "."))
+            ((:shell . ls)
+             (:args . "-lathp | head")
+             (:split-fn . split-window-horizontally)
+             (:move-fn . windmove-right))
+            ((:fn . eshell)
+             (:split-fn . split-window-vertically)))))
+
+;; split the window below with dired above
+;; and eshell below.
+((:name . dired-eshell-v)
+ (:spawn . (((:fn . dired)
+             (:args . ".")
+             (:split-fn . split-window-right)
+             (:move-fn . windmove-right))
+            ((:fn . eshell)
+             (:split-fn . split-window-below)
+             (:move-fn . windmove-down))
+            ((:move-fn . windmove-up)))))
+
+((:name . Emms)
+ (:spawn . (((:fn . emms-ext-start-music-daemon))
+            ((:fn . emms-browser)
+             (:split-fn . split-window-right))
+            ((:fn . emms-playlist-mode-go)
+             (:split-fn . split-window-right))
+            ((:fn . emms-lock-queue)))))
+
+@end lisp
+
+@node Spawn templates in spawn templates
+@section Spawn templates in spawn templates
+
+Some templates load a specific file instead of readme. That was the case
+with my Xmonad Topic definition. That forced me to write a complete
+topic definition even though it was the same as the others except the
+file being loaded. My Xmonad topic wasn't the only one like that.
+
+The solution was to allow a spawn template in a spawn entry. It was a
+simple thing to recursively load any spawn templates found. The new
+spawn template will be recursively loaded at the end of processing for
+the current spawn entry.
+
+The new topics using templates. Notice the @samp{:quick} disignation for their
+appearance in the @samp{Quick-Perspective} menu.
+
+@lisp
+;; The new test template is this.
+((:name . test)
+ ( ((:shell . ls)
+    (:args . "-lathp | head")
+    (:spawn-template . dired-eshell-v))))
+
+;; The new readme-dired template.  Reads org or md.
+((:name . readme-dired)
+  (:quick . t)
+  (:spawn . (((:spawn-template . readme)
+                       (:spawn-template . dired-eshell-v)))))
+
+    ((:name . dired-eshell-v)
+     (:spawn . (((:fn . dired)
+                 (:args . ".")
+                 (:split-fn . split-window-right)
+                 (:move-fn . windmove-right))
+                ((:fn . eshell)
+                 (:split-fn . split-window-below)
+                 (:move-fn . windmove-down))
+                ((:move-fn . windmove-up)))))
+
+    ;; Find a README.md or README.org.
+    ;; if markdown is found, convert it to org
+    ;; on load. Does not create an org file.
+    ((:name . readme)
+     (:quick . t)
+     (:spawn . (((:fn . persp-topics-find-readme)
+                 (:args . t)))))
+@end lisp
+
+@node README Markdown or Org
+@section README, Markdown or Org
+
+This has been a point of pain. The templates helped this problem but not
+enough. The right template for a README.org or README.md still needed be
+chosen which is just a pain when choosing a quick Template to look at
+code you've never seen. Two versions of the same template was also not
+desireable.
+
+@menu
+* Pandoc::
+@end menu
+
+@node Pandoc
+@subsection Pandoc
+
+@uref{https://pandoc.org, Pandoc} can, and did, solve this problem.
+
+Persp-topics simply loads the converted org directly into
+a buffer. There is no Org file.  But along the way I created some
+very useful markdown to org conversion functions.
+
+The nice part is that there only really needs to be one @samp{readme} template
+and choosing the right one is no longer a problem.
+
+There is a function to convert a buffer, another a region, They are
+practically the same thing. There is another to convert one file to another,
+and also the one that converts on load. which is used by the
+@samp{persp-topics-find-readme} function used in the templates.
+
+They are all interactive, so they are generally useful I think.
+
+@itemize
+@item
+@samp{persp-topics-find-readme} - for the templates.
+@item
+@samp{persp-topics-md-buffer->org} - Because I could.
+@item
+@samp{persp-topics-md-region->org} - Because it was easy after buffer->org.
+@item
+@samp{persp-topics-hell-command-on-buffer} - because I needed it above.
+@item
+@samp{persp-topics-find-file-md-as-org} - Does the work for find-readme.
+@item
+@samp{persp-topics-md->org}   - converts files. - I started here.
+@end itemize
+
+The result of all that is this new template that loads readme files
+whether they are markdown or org and it displays them all in the beauty
+that is Org if that is what you want.
+
+@lisp
+;; Reads either README.md or README.org.
+;; Converts markdown to org on load.
+;; Requires pandoc.
+((:name . readme-dired)
+ (:quick . t)
+ (:spawn . (((:spawn-template . readme))
+            ((:spawn-template . dired-eshell-v)))))
+
+;; Find a README.md or README.org.
+;; if markdown is found, convert it to org
+;; on load. Does not create an org file.
+((:name . readme)
+ (:quick . t)
+ (:spawn . (((:fn . persp-topics-find-readme)
+             (:args . t)))))
+
+;; Dont care. Find the readme md or org.
+((:name . readme.org.md)
+ (:spawn . (((:fn . persp-topics-find-readme)))))
+@end lisp
+
+@node Some topic configurations
+@section Some topic configurations
+
+Templates are set in the variable @samp{persp-topics-spawn-templates}. There
+are several templates already defined, mostly copied from the more
+generic parts of my original topic definitions.
+
+Topics are set in the @samp{persp-topics} variable. Here are some of mine.
+Composable, recursive spawn-templates have simplified these a lot. There
+isn't much to see.
+
+@lisp
+(setq persp-topics
+      '(((:name . "Zenies Emacs")
+         (:dir . "~/play/Emacsn/dev")
+         (:group . Dev)
+         (:spawn . (((:spawn-template . readme))
+                    ((:fn . dired)
+                     (:args . "."))
+                    ((:spawn-template . ielm-right)))))
+        
+        ((:name . "persp-topics")
+         (:dir . "~/play/Elisp/persp-topics")
+         (:group . Dev)
+         (:spawn . (((:spawn-template . readme))
+                    ((:fn . find-file)
+                     (:args . "persp-topics.el"))
+                    ((:spawn-template . ielm-right)))))
+               
+        ((:name . "Mail")
+         (:dir . "~/")
+         (:group . Logiciels)
+         (:spawn . (((:fn . mu4e)))))
+        
+        ((:name . "Music")
+         (:dir . "/home/Music")
+         (:group . Logiciels)
+         (:spawn-template . Play-Emms))
+        
+        ((:name . "Xmonad")
+         (:group . Sys)
+         (:dir . "~/play/System/xmonad-setup")
+         (:spawn . (((:fn . find-file)
+                     (:args . ".xmonad/xmonad.hs")
+                     (:spawn-template . dired-eshell-v)))))
+
+@end lisp
+
+@node Getting started
+@section Getting started
+
+To start, put persp-topics in your load-path. You've already seen what
+topics and spawn templates look like, now you can make your own.
+
+If you want to keep the default spawn templates just append them to your
+own so your @strong{Quick!} templates show up first in the selection in the
+@strong{Quick!} selection list. There are 3 different font face settings which you
+may also wish to adjust by choosing other Faces for persp-topics,
+persp-switch and persp-switch-warning which is for the
+@samp{persp-topics-persp-kill} grid-select.
+
+Define some topics and put them in @samp{persp-topics}, They can be however you
+like. Use or make some templates as you go. Append the built-in
+templates to your new ones so you don't lose them.
+
+@lisp
+(setq persp-topics
+      '(((:name . "test-with-template")
+         (:dir . "~/play")
+         (:spawn-template . test))
+
+        ((:name . "test")
+         (:dir . "~/play")
+         (:spawn . (((:fn . dired)
+                     (:args . "."))
+                    ((:shell . ls)
+                     (:args . "-lathp | head")
+                     (:split-fn . split-window-horizontally)
+                     (:move-fn . windmove-right))
+                    ((:fn . eshell)
+                     (:split-fn . split-window-vertically)))))))
+
+(setq persp-topics-spawn-templates
+      (append
+       '(((:name . my-new-spawn-template)
+          (:spawn . (((:spawn-template . readme-org)
+                     ((:fn . dired)
+                      (:args . "."))
+                     ((:spawn-template . eshell-ielm-v))))
+
+       persp-topics-spawn-templates))
+@end lisp
+
+@node A few settings
+@section A few settings.
+
+Grid select provides the ability to do auto-selection when the number of
+the items in the grid is one. This can be turned on or off for the
+perspective switching or the topic selection. Kill continues to require
+typing [Return].
+
+Another setting @samp{persp-topics-show-only-inactive} causes the select topics
+list to shrink as more topic perspectives become active. This isn't
+necessary, as selecting an active topic just switches to that
+perspective.
+
+Auto-select values should be nil, 0 or 1 as they are essentially over-rides
+to to the @samp{grid-select} default.
+
+If you wish to have a first topic selection of topic groups you will want to
+set select-by-group to true. Groups without topics will disapear from all but
+the @samp{All!} selection.
+
+@lisp
+(require 'persp-topics)
+
+(setq persp-topics-persp-switch-auto-select nil)
+
+(setq persp-topics-persp-topics-auto-select nil)
+
+(setq persp-topics-topics-group-auto-select 1)
+
+(setq persp-topics-show-only-inactive t)
+
+(setq persp-topics-show-only-inactive t)
+
+(setq persp-topics-select-by-group t)
+@end lisp
+
+@node Post topic create hook
+@section Post topic create hook.
+
+There is a post topic create hook for doing whatever you might want.
+
+The thing I wanted was to move the @strong{@strong{Messages}} buffer to the popups.
+Persp-topics adds the @strong{@strong{Messages}} buffer to each perspective. But Popper
+does not see it until you look at it.
+
+If you use @samp{Popper} you will want to lower that buffer to a popup. The way
+around this is to do a @samp{popper-lower-to-popup} for the @samp{*Messages*} buffer.
+
+@strong{This doesn't work} for it's intended use. I still need figure this out.
+I have tried the various Popper find and update functions without
+success. This doesn't work either.  But there is a hook if there is
+a function that will do what is neded, it can be called.
+
+(add-hook 'persp-topics-post-topic-create-hook| 
+          '(lambda () (popper-lower-to-popup "@strong{@strong{Messages}}")))
+
+@node Perspective Switch
+@section Perspective Switch
+
+There is a nice grid-select version of @samp{persp-switch} called
+@samp{persp-topics-persp-switch}. It presents a grid select of the active
+perspectives. Additionally it adds action choices to the selection.
+These choices are defined in an grid-select action list and are set in
+the variable @samp{persp-topics-persp-switch-actions}. You can change them
+however you like or even set it to nil if you don't want them.
+
+Actions are appended to the end of the perspective names so they will
+always be the furthest selection from the center. Using capitalized
+words and an @strong{!} gives warning and also allows them to be easily selected
+by typing @strong{!}.
+
+@lisp
+(setq persp-topics-persp-switch-action-list
+      '((Topics! . persp-topics-select-and-go)
+        (Quick! . persp-topics-quick-topic)
+        (Kill! . persp-topics-persp-kill)))
+@end lisp
+
+@node More action menus
+@section More action menus.
+
+There are also action-list settings for the persp-topics and persp-topics-groups.
+This gives the @strong{Quick!} topics choice in all the topics selections and gives an @strong{All!} choice
+in the topic groups selection.
+
+Here are their defaults.
+
+@lisp
+(setq persp-topics-topic-groups-action-list
+      '((Quick! . persp-topics-quick-topic)
+        (All! . persp-topics-select-and-go)))
+
+(setq persp-topics-action-list
+      '((Quick! . persp-topics-quick-topic)))
+@end lisp
+
+@node Font Faces
+@section Font Faces
+
+When using grid-select it is likely you will want to change the faces
+used to render the grid.
+
+Persp-topics has settings for column-width and the fonts needed by
+grid-select. You can set them and forget them. Your persp-topics
+generated select-grids will always look the way you want them to.
+
+Persp-topics has two sets of faces that it gives to Grid-select.
+One set is for grid selects having to do with topic or spawn-template
+selection. The other is for the grid-select used by @samp{persp-topics-persp-switch}
+and @samp{persp-topics-persp-kill}.
+
+The @samp{ts} set is for Topics grid-select. The @samp{ps} set is for Persp-switch
+grid-select.
+
+Create your own faces and set them here.
+
+@lisp
+(setq persp-topics-ts-column-width nil)
+
+(setq persp-topics-ts-grid-face 'persp-topics-grid-face)
+(setq persp-topics-ts-current-face 'persp-topics-current-face)
+(setq persp-topics-ts-empty-face 'persp-topics-empty-face)
+
+
+;; Persp Switch grid select settings.
+(setq persp-topics-gs-column-width 18)
+
+(setq persp-topics-ps-grid-face 'persp-topics-grid-face2)
+(setq persp-topics-ps-current-face 'persp-topics-current-face2)
+(setq persp-topics-ps-empty-face 'persp-topics-empty-face2)
+
+;; The warning faces used by perps-topics-persp-kill
+(setq persp-topics-ps-grid-warning-face 'persp-topics-grid-warning-face)
+(setq persp-topics-ps-current-warning-face 'persp-topics-current-warning-face)
+(setq persp-topics-ps-empty-warning-face 'persp-topics-empty-warning-face)
+@end lisp
+
+@node Simple tool simple code|
+@section Simple tool, simple code.|
+
+This is a really simple tool. It could be combined with fancier things.
+if you want. I like that it is simple. There is nothing to manage
+other than the topic entries, and they do all I need so I don't need
+to write code for each new topic I dream up.
+
+Arguments are not fancy for a shell command it's just a string of
+whatever you want. The example above actually does a pipe into a head
+with no problems. For elisp functions it splits the args and does an apply.
+Single, non-string, args like @strong{t} are turned into  list.
+
+@node A quick Topic in a pinch
+@section A quick Topic in a pinch.
+
+Frequently you just want a new perspective on a directory and
+you want a dired on the directory and a find-file on the readme if
+there is one.  In the list of topic choices there is always a choice
+called @samp{Quick}.  Choosing Quick will allow you to specify a name,
+a directory and to choose a spawn template.
+
+This allows you to easily get a perspective on the @strong{git clone} you
+just did, or do some other thing, while keeping your perspectives
+organized.
+
+@node Integrations
+@section Integrations
+
+@menu
+* Dired integration.: Dired integration. 
+* Rrepo integration.: Rrepo integration. 
+@end menu
+
+@node Dired integration
+@subsection Dired integration.
+
+The function @samp{persp-topics-dired-quick-topic} will find a topic or create
+one with quick topics based on the current file  or directory.
+If it can find a Topic definition for that directory it will go to it,
+or create it.  Otherwise it will use @samp{persp-topics-quick-topics}.
+
+If the visited file is a directory, that will be the name and path to
+the new perspective. If it is a file, it will ask if you want to use the
+@samp{current-directory} being visited by @samp{Dired}.  
+
+All that will be left is to choose a topic template.
+
+There is one setting for the behavior of this function. If it happens
+that the base name of the directory matches an existing perspective.
+persp-topics can switch to that perspective, or it can ask for a new
+name. If @samp{persp-topics-dired-ask-before-switching} is nil, it will just
+quietly switch.
+
+Heres a @samp{general-define-key} to add Quick-topic to the Dired mode keymap.
+
+@lisp
+  (general-define-key
+    :keymaps 'dired-mode-map
+            "C-c C-p"  'persp-topics-dired-quick-topic)
+
+(setq persp-topics-dired-ask-before-switching nil)
+
+@end lisp
+
+@node Rrepo integration
+@subsection Rrepo integration.
+
+If you have @uref{https://codeberg.org/ZeniesQis/rrepo.git, Rrepo}, there is a function here that can be mapped to your
+Rrepo-mode-map. @samp{persp-topics-rrepo-persp-this} will search topics by
+their directory to find a match for it's current repo. If it finds one,
+
+rrepo will use that Topic. If it doesn't find a matching topic it uses
+the Quick topic path using the repo's install-id and path so all you
+need to do is choose a spawn template.
+
+Heres a @samp{general-define-key} to add it to your rrepo keymap.
+
+@lisp
+  (general-define-key
+    :keymaps 'rrepo-installed-mode-map
+            "p"  'persp-topics-rrepo-persp-this)
+@end lisp
+
+@node Selecting a Topic
+@section Selecting a Topic.
+
+Choosing a topic is a simple grid select by name. The function
+@samp{persp-topics-select-and-go} uses another Xmonad inspired Emacs Package
+called @samp{grid-select}. There is an additional action @samp{Quick!} which allows
+the creation of quick topics as well, so creating a topic for the task
+at hand is always easy.
+
+The topics selection only shows inactive topics by default, but can show
+all Topics by setting the variable @samp{persp-topics-show-only-inactive} to
+nil. In my experience once I've got a few perspectives I prefer using
+persp-switch to go where I want because it's smaller. I can always go to
+@samp{Topics!} if what I'm looking for isn't active yet. It's also nice that
+the Topics menu shrinks as you open your topics.
+
+If you do like using the full Topics selection, choosing one that is
+already open simply does a @samp{persp-switch}.
+
+@multitable {aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
+@item Grid-select can be found @uref{https://codeberg,org/ZeniesQis/grid-select, here}.
+@end multitable
+
+@node The functions to Use
+@section The functions to Use.
+
+There are a growing number of functions related to perspectives here.
+The primary ones have to do with creating Persp Topics.
+The @samp{persp-switch} function also has actions for
+the others. So it's possible to access all functionality here with just
+@samp{persp-topics-persp-switch}.
+
+@itemize
+@item
+@samp{persp-topics-select-and-go}   Select a topic and create or go to it.
+@item
+@samp{persp-topics-quick-topic}       Create a quick topic on the fly.
+@item
+@samp{persp-topics-persp-switch}    Switch perspectives plus all the other actions.
+@item
+@samp{persp-topics-persp-kill}          Kill a perspectives until cancel.
+@end itemize
+
+The odd function - doesn't use perspectives. It just spawns templates.
+@itemize
+@item
+@samp{persp-topics-select-template-and-spawn}
+This function allows any template to be run in the current @samp{default-directory}.
+@end itemize
+
+@node Summary
+@section Summary
+
+I know there are other ways to do this. They always felt too complicated
+for me. I dont want to mess with registers or saving layouts or any
+other complicated system. This is simple, and the code just fell
+together. I like that I don't need to remember anything about how to use
+it. It Just lets me choose what I'm doing and gives me what I want to do
+that.
+
+Using it is a really nice experience and configuring it is easy too.
+
+Each spawn item has 4 possible functions and a spawn template.
+Originally, it was in recognition that most things wanted to split a window,
+move, and run something.
+
+Of course you could write your own functions which do all
+sorts of things. The idea was just to simplify the specifications for
+perspectives and make it easy to select, create and manage them.
+
+@node Contributions accepted
+@section Contributions accepted.
+
+If you have ideas about how to make this better, or some code you'd like
+to contribute or templates to share I'm open to suggestions and new
+code. I hope this makes life easier and our code cleaner.
+
+Good code makes me smile.
+Enjoy!
+
+Zenie
+
+@bye
