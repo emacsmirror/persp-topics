@@ -250,16 +250,11 @@ If nil, the `grid-select' default is used.")
 ;;-------------------------------------------------------------------
 
 (defvar persp-topics-spawn-templates
-  '(((:name . read-org-dired)
+  '(((:name . readme.org.md-dired)
      (:quick . t)
-     (:spawn . (((:spawn-template . readme.org))
+     (:spawn . (((:spawn-template . readme.org.md))
                 ((:spawn-template . dired-eshell-v)))))
     
-    ((:name . read-md-dired)
-     (:quick . t)
-     (:spawn . (((:spawn-template . readme.md))
-                ((:spawn-template . dired-eshell-v)))))
-
     ;; Reads either README.md or README.org.
     ;; Converts markdown to org on load.
     ;; Requires pandoc.
@@ -276,13 +271,9 @@ If nil, the `grid-select' default is used.")
      (:spawn . (((:fn . persp-topics-find-readme)
                  (:args . t)))))
 
-    ((:name . readme.org)
-     (:spawn . (((:fn . find-file)
-                 (:args . "README.org")))))
-
-    ((:name . readme.md)
-     (:spawn . (((:fn . find-file)
-                 (:args . "README.md")))))
+    ;; Dont care. Find the readme md or org.
+    ((:name . readme.org.md)
+     (:spawn . (((:fn . persp-topics-find-readme)))))
 
     ((:name . elisp-dev)
      (:quick . t)
@@ -898,7 +889,9 @@ with args or execute an async-shell command with args."
     (cond
      (.:fn
       (if .:args
-          (funcall .:fn .:args)
+          (apply .:fn (if (stringp .:args)
+                          (string-split .:args)
+                        (list .:args)))
         (funcall .:fn)))
      (.:shell
       (async-shell-command (format "%s %s" .:shell .:args))))
