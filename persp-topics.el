@@ -100,13 +100,6 @@
 ;; grid select can be set to the variables persp-topics-ps-grid-face,
 ;; persp-topics-ps-current-face, and persp-topics-ps-empty-face, persp-topics-ps-column-width.
 ;;
-;; If you have Rrepo installed then there is an additional function for
-;; rrepo that allows rrepo to use Topics. It will try to look up a
-;; topic with the path to the repo's install path. If it finds it,
-;; rrepo will use that Topic. If it doesn't find a matching topic it
-;; uses the Quick Topic, Filling in the name and path with the repo's
-;; install-id and path. It is only necessary to choose a spawn-template.
-;; 
 ;; In addition to everything else, I wanted a better experience with
 ;; Readme files. Markdown to be specific. The templates have the
 ;; ability to find a README.md or .org and load them as wished.
@@ -378,28 +371,6 @@ If nil, the `grid-select' default is used.")
         (:spawn-template . dired-eshell-v)))))
 
   "A list of spawn templates for common window and applications.")
-
-;;-----------------------------------------------------------
-;; For Rrepo keeping it here for now
-;;-----------------------------------------------------------
-
-;; if rrepo is installed create this nice function.
-;; Assign it to p in Rrepos mode-maps.
-(when (require 'rrepo nil 'noerror)
-
-  (defun persp-topics-rrepo-persp-this (&optional install-id)
-    "Open a perspective on the current rrepo installation record.
-Searches the known persp-topics using the installation path.
-If it finds a match it uses that topic. If there is no match
-it creates a quick topic using the install-id and path."
-    (interactive)
-    (let* ((install-id (rrepo-get-id install-id))
-           (install-path (rrepo-installation-path install-id))
-           (topic (persp-topics-find :dir install-path)))
-      (if topic
-          (persp-topics-goto topic)
-        (persp-topics-quick-topic  install-id install-path)))))
-
 
 
 (defun persp-topics-dired-quick-topic ()

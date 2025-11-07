@@ -548,6 +548,11 @@ organized.
 
 ** Integrations
 
+There are integrations for =Rrepo= but they have moved to the =gs-fun=
+project for the time being. They need both =Rrepo= and =Persp-topics=
+which makes them difficult to include here or there. GS-fun takes
+care of the homeless functions.
+
 *** Dired integration.
 
 The function =persp-topics-dired-quick-topic= will find a topic or create
@@ -577,24 +582,6 @@ Heres a =general-define-key= to add Quick-topic to the Dired mode keymap.
 (setq persp-topics-dired-ask-before-switching nil)
 
  #+end_src
-
-*** Rrepo integration.
-
-If you have [[https://codeberg.org/ZeniesQis/rrepo.git][Rrepo]], there is a function here that can be mapped to your
-Rrepo-mode-map. =persp-topics-rrepo-persp-this= will search topics by
-their directory to find a match for it's current repo. If it finds one,
-
-rrepo will use that Topic. If it doesn't find a matching topic it uses
-the Quick topic path using the repo's install-id and path so all you
-need to do is choose a spawn template.
-
-Heres a =general-define-key= to add it to your rrepo keymap.
-
-#+begin_src emacs-lisp
-  (general-define-key
-    :keymaps 'rrepo-installed-mode-map
-            "p"  'persp-topics-rrepo-persp-this)
-#+end_src
 
 ** Selecting a Topic.
 
