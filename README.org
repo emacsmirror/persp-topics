@@ -620,6 +620,31 @@ The odd function - doesn't use perspectives. It just spawns templates.
 - =persp-topics-select-template-and-spawn=
   This function allows any template to be run in the current =default-directory=.
 
+*** Template helpers
+
+These are functions that help in creating templates and doing the
+the things you want to create your perspectives.
+
+- =persp-topics-find-readme=    - finds a README in Org or Md. Optionally
+  converts the Md to Org on load.
+
+- =persp-topics-ielm=  - Creates an =ielm= session named after the perspective.
+- =persp-topics-eshell=  - Creates an =eshell= session uniquely named after the
+  perspective's number at the time of creation.
+- =persp-topics-shell=  - Creates an =shell= session named after the perspective.
+
+** Display-buffer-alist
+
+I have found that using =display-buffer-alist= goes a long way towards
+creating a nice workspace.  When I started this, I had almost nothing
+there. I have since added a lot of display rules. This broke all of the
+default =persp-topics-templates= for me. Everything came out jumbled
+until I created my own templates which were much simpler than the
+originals.  I think that =persp-topics= and =display-buffer-alist= go
+together very nicely. Although if you have a lot of display rules
+the provided templates will likely not work as hoped as they assume
+an empty =display-buffer-alist=.
+
 ** Summary
 
 I know there are other ways to do this. They always felt too complicated

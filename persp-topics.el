@@ -122,6 +122,12 @@
 ;;  persp-topics-quick-topic
 ;;  persp-topics-persp-kill
 ;;
+;;  The following functions are for helping out with templates.
+;;
+;;  - persp-topics-find-readme  - find an org or md readme, optionally convert md.
+;;  - persp-topics-ielm         - Create an ielm session with the perspective name.
+;;
+;;
 ;;  The following function does not use perspectives but allows
 ;;  persp-topic-templates to be run without creating a perspective.
 ;;  The default is to use the `default-directory' but the non interactive
@@ -291,7 +297,7 @@ If nil, the `grid-select' default is used.")
                  (:args . ".")
                  (:split-fn . split-window-right)
                  (:move-fn . windmove-right))
-                ((:fn . ielm)
+                ((:fn . persp-topics-ielm)
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))) )
@@ -303,7 +309,7 @@ If nil, the `grid-select' default is used.")
                  (:args . ".")
                  (:split-fn . split-window-right)
                  (:move-fn . windmove-right))
-                ((:fn . ielm)
+                ((:fn . persp-topics-ielm)
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))) )
@@ -315,7 +321,7 @@ If nil, the `grid-select' default is used.")
                  (:args . ".")
                  (:split-fn . split-window-right)
                  (:move-fn . windmove-right))
-                ((:fn . ielm)
+                ((:fn . persp-topics-ielm)
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))))
@@ -537,9 +543,8 @@ It only spawns the items in the template where ever you are."
 
 
 ;;-------------------------------------------------------------------
-;; Markdown conversion functions.
+;; Template helper functions.
 ;;-------------------------------------------------------------------
-
 (defun persp-topics-find-readme (&optional convert wrap-preserve)
   "Try to find a readme file.
 if CONVERT and the file is markdown, and pandoc is installed,
@@ -557,6 +562,65 @@ This requires `pandoc' to be installed on your system."
       (if is-org
           (find-file "README.org")
         (find-file "README.md")))))
+
+(defun persp-topics-ielm (&optional name)
+  "Open an ielm session in the current perspective.
+Will tell ielm to use a NAME after the perspective unless another NAME
+is given."
+  (interactive)
+  (let ((name (or name
+                  (format "*ielm*<%s>" (persp-current-name)))))
+    (ielm name)))
+
+(defun persp-topics-eshell ()
+  "Create a shell use the current persp number in it's name.
+If the shell buffer exists a new number will be found in increments of
+100."
+  (interactive)
+  (let ((persp-num (persp-topics-persp-num))
+        (num
+         (car (seq-filter
+               (lambda (num) (not (get-buffer (format "*eshell*<%s>" num))))
+               (persp-topics-range num 1000 100))))))
+  (eshell num))
+
+(defun persp-topics-shell ()
+  "Create a shell use the current persp name in it's name."
+  (interactive)
+  (let ((name (or name
+                  (format "*shell*<%s>" (persp-current-name)))))
+    (shell name)))
+
+;; Helpers for the helpers.
+
+(defun persp-topics-range (start stop &optional increment)
+  "Give a list of numbers in range from START to STOP by INCREMENT.
+The default is to increment by 1."
+  (let* ((increment (or increment  1))
+         (increment (if (eq increment 0) 1 increment))
+         (new-start (+ increment start))
+         (continue (cond
+                    ((> increment 0) (<= new-start stop))
+                    ((< increment 0) (>= new-start stop))
+                    (t nil))))
+    (if continue
+        (append (list start)
+                (grid-select-range new-start stop increment))
+      (list start))))
+
+(defun persp-topics-current-persp-num ()
+  "Return the current perspective number."
+  (let* ((name (persp-current-name))
+         (names (persp-names))
+         (count (1- (length names))))
+
+    (car (seq-filter (lambda (num) (equal name (nth num names)))
+                     (persp-topics-range 0 count)))))
+
+
+;;-------------------------------------------------------------------
+;; Markdown conversion functions.
+;;-------------------------------------------------------------------
 
 (defun persp-topics-make-pandoc-cmd (wrap-preserve)
   "Create the pandoc command for markdown with WRAP-PRESERVE or not."
