@@ -124,8 +124,11 @@
 ;;
 ;;  The following functions are for helping out with templates.
 ;;
-;;  - persp-topics-find-readme  - find an org or md readme, optionally convert md.
-;;  - persp-topics-ielm         - Create an ielm session with the perspective name.
+;;  - persp-topics-find-readme - find an org or md readme, optionally convert md.
+;;  - persp-topics-ielm        - Create an ielm session with the perspective name.
+;;  - persp-topics-eshell      - Create an eshell with the perspective number at time of
+;;                   creation.
+;;  - persp-topics-shell - Create an shell with the perspective name.
 ;;
 ;;
 ;;  The following function does not use perspectives but allows

@@ -50,6 +50,7 @@ Persp Topics -- Topics for Emacs.
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
 * The functions to Use.: The functions to Use. 
+* Display-buffer-alist::
 * Summary::
 * Contributions accepted.: Contributions accepted. 
 
@@ -67,7 +68,10 @@ README, Markdown or Org
 Integrations
 
 * Dired integration.: Dired integration. 
-* Rrepo integration.: Rrepo integration. 
+
+The functions to Use.
+
+* Template helpers::
 
 @end detailmenu
 @end menu
@@ -96,6 +100,7 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
 * The functions to Use.: The functions to Use. 
+* Display-buffer-alist::
 * Summary::
 * Contributions accepted.: Contributions accepted. 
 @end menu
@@ -709,9 +714,13 @@ organized.
 @node Integrations
 @section Integrations
 
+There are integrations for @samp{Rrepo} but they have moved to the @samp{gs-fun}
+project for the time being. They need both @samp{Rrepo} and @samp{Persp-topics}
+which makes them difficult to include here or there. GS-fun takes
+care of the homeless functions.
+
 @menu
 * Dired integration.: Dired integration. 
-* Rrepo integration.: Rrepo integration. 
 @end menu
 
 @node Dired integration
@@ -743,25 +752,6 @@ Heres a @samp{general-define-key} to add Quick-topic to the Dired mode keymap.
 
 (setq persp-topics-dired-ask-before-switching nil)
 
-@end lisp
-
-@node Rrepo integration
-@subsection Rrepo integration.
-
-If you have @uref{https://codeberg.org/ZeniesQis/rrepo.git, Rrepo}, there is a function here that can be mapped to your
-Rrepo-mode-map. @samp{persp-topics-rrepo-persp-this} will search topics by
-their directory to find a match for it's current repo. If it finds one,
-
-rrepo will use that Topic. If it doesn't find a matching topic it uses
-the Quick topic path using the repo's install-id and path so all you
-need to do is choose a spawn template.
-
-Heres a @samp{general-define-key} to add it to your rrepo keymap.
-
-@lisp
-  (general-define-key
-    :keymaps 'rrepo-installed-mode-map
-            "p"  'persp-topics-rrepo-persp-this)
 @end lisp
 
 @node Selecting a Topic
@@ -813,6 +803,43 @@ The odd function - doesn't use perspectives. It just spawns templates.
 @samp{persp-topics-select-template-and-spawn}
 This function allows any template to be run in the current @samp{default-directory}.
 @end itemize
+
+@menu
+* Template helpers::
+@end menu
+
+@node Template helpers
+@subsection Template helpers
+
+These are functions that help in creating templates and doing the
+the things you want to create your perspectives.
+
+@itemize
+@item
+@samp{persp-topics-find-readme}    - finds a README in Org or Md. Optionally
+converts the Md to Org on load.
+
+@item
+@samp{persp-topics-ielm}  - Creates an @samp{ielm} session named after the perspective.
+@item
+@samp{persp-topics-eshell}  - Creates an @samp{eshell} session uniquely named after the
+perspective's number at the time of creation.
+@item
+@samp{persp-topics-shell}  - Creates an @samp{shell} session named after the perspective.
+@end itemize
+
+@node Display-buffer-alist
+@section Display-buffer-alist
+
+I have found that using @samp{display-buffer-alist} goes a long way towards
+creating a nice workspace.  When I started this, I had almost nothing
+there. I have since added a lot of display rules. This broke all of the
+default @samp{persp-topics-templates} for me. Everything came out jumbled
+until I created my own templates which were much simpler than the
+originals.  I think that @samp{persp-topics} and @samp{display-buffer-alist} go
+together very nicely. Although if you have a lot of display rules
+the provided templates will likely not work as hoped as they assume
+an empty @samp{display-buffer-alist}.
 
 @node Summary
 @section Summary
