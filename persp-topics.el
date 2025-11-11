@@ -146,7 +146,7 @@
 (require 'dired)
 (require 'map)
 
-(defvar persp-topics-post-topic-create-hook nil
+(defvar persp-topics-post-create-hook nil
   "Hooks to run at the end of creating a perspective.")
 
 (defvar persp-topics-show-only-inactive t
@@ -884,7 +884,7 @@ spawn entries in the TOPIC."
       ;; spawn the things.
       (persp-topics-spawn-in-dir spawn-list dir)
       (persp-add-buffer "*Messages*")
-      (run-hooks persp-topics-post-topic-create-hook))))
+      (run-hooks persp-topics-post-create-hook))))
 
 (defun persp-topics-spawn-in-dir (spawn-list dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.

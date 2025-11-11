@@ -441,7 +441,7 @@ I have tried the various Popper find and update functions without
 success. This doesn't work either.  But there is a hook if there is
 a function that will do what is neded, it can be called.
 
-(add-hook 'persp-topics-post-topic-create-hook| 
+(add-hook 'persp-topics-post-create-hook| 
           '(lambda () (popper-lower-to-popup "**Messages**")))
 
 ** Perspective Switch
