@@ -429,21 +429,29 @@ the =All!= selection.
 
 There is a post topic create hook for doing whatever you might want.
 
-The thing I wanted was to move the **Messages** buffer to the popups.
-Persp-topics adds the **Messages** buffer to each perspective. But Popper
-does not see it until you look at it.
+What I wanted was to move the **Messages** buffer to =Popper= popups.
+Persp-topics adds the **Messages** buffer to each perspective. But =Popper=
+will not see it until you look at it.
 
-If you use =Popper= you will want to lower that buffer to a popup. The way
-around this is to do a =popper-lower-to-popup= for the =*Messages*= buffer.
+If you use =Popper= you will want Popper to recognize it right away
+instead of after you display it once.
 
-*This doesn't work* for it's intended use. I still need figure this out.
-I have tried the various Popper find and update functions without
-success. This doesn't work either.  But there is a hook if there is
-a function that will do what is neded, it can be called.
+The =persp-topics-post-create-hook= will allow you to do this.
 
-(add-hook 'persp-topics-post-create-hook| 
-          '(lambda () (popper-lower-to-popup "**Messages**")))
+(add-hook 'persp-topics-post-create-hook
+          'find-popups-in-new-persp.)
 
+Here is the function that you will need.
+
+#+begin_src emacs-lisp
+(defun find-popups-in-new-persp ()
+  "Add this as a hook function to update popper with the new buffers.
+Add this hook to the `persp-topics-post-create-hook'. or the
+`persp-switch-hook' if you don't use persp-topics."
+  (popper--find-buried-popups)
+  (popper-update-popups))
+#+end_src
+          
 ** Perspective Switch
 
 There is a nice grid-select version of =persp-switch= called
