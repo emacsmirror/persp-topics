@@ -628,10 +628,26 @@ the things you want to create your perspectives.
 - =persp-topics-find-readme=    - finds a README in Org or Md. Optionally
   converts the Md to Org on load.
 
-- =persp-topics-ielm=  - Creates an =ielm= session named after the perspective.
 - =persp-topics-eshell=  - Creates an =eshell= session uniquely named after the
   perspective's number at the time of creation.
 - =persp-topics-shell=  - Creates an =shell= session named after the perspective.
+
+
+** Using Registers to jump to point.
+
+Saving and jumping to points is one of the fastest way to get around
+in your project.  But having markers in buffers which may be in other
+perspectives, by default will bring those buffers to your current
+perspective.  It is much nicer to leave the buffers where they are
+and visit them in their perspective.  This function does that.
+
+This function is the same as =jump-to-register= except that it will also
+jump to the perspective of the marker. This makes it easy to jump to
+other perspectives and also keeps your perspectives well organized
+without extra buffers from other perspectives cluttering up your
+workspace.
+
+- =persp-topics-jump-to-register=  -  =jump-to-register= with perspectives.  
 
 ** Display-buffer-alist
 

@@ -4,7 +4,7 @@
 ;; Copyright (C) 2025 Erica Lina Qi <EricaLinaQi@posteo.com>
 ;;
 ;; Package-Requires: ((emacs "29.1") (perspective "2.20") (f "0.21.0"))
-;; Keywords: convenience
+;; Keywords: workspace, convenience, frames
 ;; URL: https://codeberg.org/ZeniesQis/persp-topics.git
 ;; Version: 0.1
 ;; SPDX-License-Identifier: GPL-2.0-or-later
@@ -125,9 +125,10 @@
 ;;  The following functions are for helping out with templates.
 ;;
 ;;  - persp-topics-find-readme - find an org or md readme, optionally convert md.
-;;  - persp-topics-ielm        - Create an ielm session with the perspective name.
-;;  - persp-topics-eshell      - Create an eshell with the perspective number at time of
-;;                   creation.
+;;  - persp-topics-jump-to-register  - Jump-to-register but also jump to the
+;;                         perspecive where the buffer with marker is.
+;;  - persp-topics-eshell      - Create an eshell with the perspective number at
+;;                   time of creation.
 ;;  - persp-topics-shell - Create an shell with the perspective name.
 ;;
 ;;
@@ -300,7 +301,7 @@ If nil, the `grid-select' default is used.")
                  (:args . ".")
                  (:split-fn . split-window-right)
                  (:move-fn . windmove-right))
-                ((:fn . persp-topics-ielm)
+                ((:fn . ielm)
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))) )
@@ -312,7 +313,7 @@ If nil, the `grid-select' default is used.")
                  (:args . ".")
                  (:split-fn . split-window-right)
                  (:move-fn . windmove-right))
-                ((:fn . persp-topics-ielm)
+                ((:fn . ielm)
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))) )
@@ -324,7 +325,7 @@ If nil, the `grid-select' default is used.")
                  (:args . ".")
                  (:split-fn . split-window-right)
                  (:move-fn . windmove-right))
-                ((:fn . persp-topics-ielm)
+                ((:fn . ielm)
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))))
@@ -566,10 +567,33 @@ This requires `pandoc' to be installed on your system."
           (find-file "README.org")
         (find-file "README.md")))))
 
+(defun persp-topics-jump-to-register(register &optional delete)
+  "The same as registers's `jump-to-register' but switches perspectives.
+If the marker is in a buffer in another perspective, instead of bringing
+the buffer to the current perspective go to the other perspective to
+visit the mark."
+  (interactive (list (register-read-with-preview
+		      "Jump to register: "
+		      #'register--jumpable-p)
+		     current-prefix-arg))
+  (let* ((val (get-register register))
+         (buffer (marker-buffer val))
+         (persp (cdr (persp-buffer-in-other-p buffer))))
+
+    (when persp (persp-switch persp))
+    (register-val-jump-to val delete)))
+
 (defun persp-topics-ielm (&optional name)
   "Open an ielm session in the current perspective.
 Will tell ielm to use a NAME after the perspective unless another NAME
-is given."
+is given.
+
+NOTE: This has turned out to be a bad idea on it's own. The function
+`eir-eval-in-repl-lisp' sends any Lisp code only to ielm and
+perspectives seem to think all ielm buffers belong in all perspectives.
+The opposite of what was desired. It would require at least replacing
+the ielm layer on top of `eir'. I'm not sure it's worth it. Leaving for
+now."
   (interactive)
   (let ((name (or name
                   (format "*ielm*<%s>" (persp-current-name)))))
