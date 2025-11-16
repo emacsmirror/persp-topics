@@ -593,7 +593,7 @@ There is a post topic create hook for doing whatever you might want.
 
 What I wanted was to move the @strong{@strong{Messages}} buffer to @samp{Popper} popups.
 Persp-topics adds the @strong{@strong{Messages}} buffer to each perspective. But @samp{Popper}
-will not see it until you look at it.
+will not see it until you look at it. Simply callin
 
 If you use @samp{Popper} you will want Popper to recognize it right away
 instead of after you display it once.
@@ -611,7 +611,7 @@ Here is the function that you will need.
 Add this hook to the `persp-topics-post-create-hook'. or the
 `persp-switch-hook' if you don't use persp-topics."
   (popper--find-buried-popups)
-  (popper-update-popups))
+  (popper--update-popups))
 @end lisp
 
 @node Perspective Switch
