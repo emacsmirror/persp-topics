@@ -431,7 +431,7 @@ There is a post topic create hook for doing whatever you might want.
 
 What I wanted was to move the **Messages** buffer to =Popper= popups.
 Persp-topics adds the **Messages** buffer to each perspective. But =Popper=
-will not see it until you look at it.
+will not see it until you look at it. Simply callin
 
 If you use =Popper= you will want Popper to recognize it right away
 instead of after you display it once.

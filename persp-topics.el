@@ -908,7 +908,7 @@ spawn entries in the TOPIC."
       ;; spawn the things.
       (persp-topics-spawn-in-dir spawn-list dir)
       (persp-add-buffer "*Messages*")
-      (run-hooks persp-topics-post-create-hook))))
+      (run-hooks 'persp-topics-post-create-hook))))
 
 (defun persp-topics-spawn-in-dir (spawn-list dir)
   "Open spawn items in SPAWN-LIST with DIR according to their settings.

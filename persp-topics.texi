@@ -50,6 +50,7 @@ Persp Topics -- Topics for Emacs.
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
 * The functions to Use.: The functions to Use. 
+* Using Registers to jump to point.: Using Registers to jump to point. 
 * Display-buffer-alist::
 * Summary::
 * Contributions accepted.: Contributions accepted. 
@@ -100,6 +101,7 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
 * The functions to Use.: The functions to Use. 
+* Using Registers to jump to point.: Using Registers to jump to point. 
 * Display-buffer-alist::
 * Summary::
 * Contributions accepted.: Contributions accepted. 
@@ -589,20 +591,28 @@ the @samp{All!} selection.
 
 There is a post topic create hook for doing whatever you might want.
 
-The thing I wanted was to move the @strong{@strong{Messages}} buffer to the popups.
-Persp-topics adds the @strong{@strong{Messages}} buffer to each perspective. But Popper
-does not see it until you look at it.
+What I wanted was to move the @strong{@strong{Messages}} buffer to @samp{Popper} popups.
+Persp-topics adds the @strong{@strong{Messages}} buffer to each perspective. But @samp{Popper}
+will not see it until you look at it.
 
-If you use @samp{Popper} you will want to lower that buffer to a popup. The way
-around this is to do a @samp{popper-lower-to-popup} for the @samp{*Messages*} buffer.
+If you use @samp{Popper} you will want Popper to recognize it right away
+instead of after you display it once.
 
-@strong{This doesn't work} for it's intended use. I still need figure this out.
-I have tried the various Popper find and update functions without
-success. This doesn't work either.  But there is a hook if there is
-a function that will do what is neded, it can be called.
+The @samp{persp-topics-post-create-hook} will allow you to do this.
 
-(add-hook 'persp-topics-post-topic-create-hook| 
-          '(lambda () (popper-lower-to-popup "@strong{@strong{Messages}}")))
+(add-hook 'persp-topics-post-create-hook
+          'find-popups-in-new-persp.)
+
+Here is the function that you will need.
+
+@lisp
+(defun find-popups-in-new-persp ()
+  "Add this as a hook function to update popper with the new buffers.
+Add this hook to the `persp-topics-post-create-hook'. or the
+`persp-switch-hook' if you don't use persp-topics."
+  (popper--find-buried-popups)
+  (popper-update-popups))
+@end lisp
 
 @node Perspective Switch
 @section Perspective Switch
@@ -820,12 +830,30 @@ the things you want to create your perspectives.
 converts the Md to Org on load.
 
 @item
-@samp{persp-topics-ielm}  - Creates an @samp{ielm} session named after the perspective.
-@item
 @samp{persp-topics-eshell}  - Creates an @samp{eshell} session uniquely named after the
 perspective's number at the time of creation.
 @item
 @samp{persp-topics-shell}  - Creates an @samp{shell} session named after the perspective.
+@end itemize
+
+@node Using Registers to jump to point
+@section Using Registers to jump to point.
+
+Saving and jumping to points is one of the fastest way to get around
+in your project.  But having markers in buffers which may be in other
+perspectives, by default will bring those buffers to your current
+perspective.  It is much nicer to leave the buffers where they are
+and visit them in their perspective.  This function does that.
+
+This function is the same as @samp{jump-to-register} except that it will also
+jump to the perspective of the marker. This makes it easy to jump to
+other perspectives and also keeps your perspectives well organized
+without extra buffers from other perspectives cluttering up your
+workspace.
+
+@itemize
+@item
+@samp{persp-topics-jump-to-register}  -  @samp{jump-to-register} with perspectives.  
 @end itemize
 
 @node Display-buffer-alist
