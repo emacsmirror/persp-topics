@@ -922,6 +922,7 @@ correct path."
          (buffer (get-buffer-create buffer-name)))
     
     (with-current-buffer buffer
+      (cd dir)
       (persp-topics-spawn spawn-list))))
 
 (defun persp-topics-spawn (spawn-list)
