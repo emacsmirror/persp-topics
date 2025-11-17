@@ -830,8 +830,12 @@ the things you want to create your perspectives.
 converts the Md to Org on load.
 
 @item
+@samp{persp-topics-find-el}  - try to find the package .el file or another if not.
+
+@item
 @samp{persp-topics-eshell}  - Creates an @samp{eshell} session uniquely named after the
 perspective's number at the time of creation.
+
 @item
 @samp{persp-topics-shell}  - Creates an @samp{shell} session named after the perspective.
 @end itemize

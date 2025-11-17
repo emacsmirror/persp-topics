@@ -636,8 +636,11 @@ the things you want to create your perspectives.
 - =persp-topics-find-readme=    - finds a README in Org or Md. Optionally
   converts the Md to Org on load.
 
+- =persp-topics-find-el=  - try to find the package .el file or another if not.
+  
 - =persp-topics-eshell=  - Creates an =eshell= session uniquely named after the
   perspective's number at the time of creation.
+  
 - =persp-topics-shell=  - Creates an =shell= session named after the perspective.
 
 

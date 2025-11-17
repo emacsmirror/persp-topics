@@ -112,7 +112,12 @@
 ;; - shell-command-on-buffer - because I needed it above.
 ;; - find-file-md-as-org  Does the work for find-readme.
 ;; - md->org - converts files. - I started there.
-;; 
+;;
+;; Additionally, similar to find-readme is `persp-topics-find-el' which will try
+;; to find a .el file named after the basename of the path. Failing that
+;; it will open the first el file it finds. It works well a good percentage
+;; of the time.
+;;
 ;;;; The following interactive functions are provided. The persp-switch
 ;; selection also provides choices which lead to the 3 others. Select
 ;; and go provides access to quick topics.
@@ -281,8 +286,9 @@ If nil, the `grid-select' default is used.")
 
     ((:name . elisp-dev)
      (:quick . t)
-     (:spawn . (((:spawn-template . readme))
-                ((:spawn-template . dired-ielm)))))
+     (:spawn . (((:fn . persp-topics-find-el))
+                ((:spawn-template . readme))
+                ((:spawn-template . ielm-right)))))
     
     ;; dired and eshell side-by-side.
     ((:name . dired-eshell)
@@ -567,11 +573,31 @@ This requires `pandoc' to be installed on your system."
           (find-file "README.org")
         (find-file "README.md")))))
 
+(defun persp-topics-find-el ()
+  "Find an el file in the current directory.
+The goal is to open the el for the package being visited.
+
+It retrieves a list of .el files, then filters them by
+matches on the base name of the directory. If it finds
+matches, the first one is used. Otherwise it uses the
+first .el file from the directory listing."
+  (let* ((el-files (directory-files "." nil "\\.*\\.el$"))
+         (_ (message "el-files %s" el-files ))
+         (base-name (downcase (file-name-base (expand-file-name "."))))
+         (_ (message "base-name %s" base-name ))
+         (matches (seq-filter
+                   (lambda (fname) (string-match base-name fname))
+                   el-files)))
+    (message "matches %s" matches )
+    (find-file (if (and matches (< 0 (length matches)))
+                   (car matches)
+                 (car el-files)))))
+
 (defun persp-topics-jump-to-register(register &optional delete)
-  "The same as registers's `jump-to-register' but switches perspectives.
+  "The same as REGISTERS's `jump-to-register' but switches perspectives.
 If the marker is in a buffer in another perspective, instead of bringing
 the buffer to the current perspective go to the other perspective to
-visit the mark."
+visit the mark. DELETE indicates to delete the register."
   (interactive (list (register-read-with-preview
 		      "Jump to register: "
 		      #'register--jumpable-p)
