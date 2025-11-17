@@ -589,9 +589,10 @@ first .el file from the directory listing."
                    (lambda (fname) (string-match base-name fname))
                    el-files)))
     (message "matches %s" matches )
-    (find-file (if (and matches (< 0 (length matches)))
-                   (car matches)
-                 (car el-files)))))
+    (when el-files
+      (find-file (if (and matches (< 0 (length matches)))
+                     (car matches)
+                   (car el-files))))))
 
 (defun persp-topics-jump-to-register(register &optional delete)
   "The same as REGISTER's `jump-to-register' but switches perspectives.
