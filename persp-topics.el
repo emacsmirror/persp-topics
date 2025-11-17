@@ -594,7 +594,7 @@ first .el file from the directory listing."
                  (car el-files)))))
 
 (defun persp-topics-jump-to-register(register &optional delete)
-  "The same as REGISTERS's `jump-to-register' but switches perspectives.
+  "The same as REGISTER's `jump-to-register' but switches perspectives.
 If the marker is in a buffer in another perspective, instead of bringing
 the buffer to the current perspective go to the other perspective to
 visit the mark. DELETE indicates to delete the register."
