@@ -627,15 +627,19 @@ the others. So it's possible to access all functionality here with just
 - =persp-topics-kill-this=             Kill the current perspective.
 - =persp-topics-find-readme-org=  - Load the README in the current directory as an org file.
 - =persp-topics-select-template-and-spawn=  - spawn  template in the current perspective.
-  
+
 The odd function - doesn't use perspectives. It just spawns templates.
 - =persp-topics-select-template-and-spawn=
   This function allows any template to be run in the current =default-directory=.
 
-All of these functions and couple of perspective functions are available
-in the =persp-topics-map= which will be on the prefix key defined by
-=persp-topics-prefix-key=  when set. It will also be added to the
-perspective-map with the prefix held in =persp-topics-persp-keymap-prefix-key=.
+All of these functions are available in the =persp-topics-map= which will
+be on the prefix key defined by =persp-topics-prefix-key= when set. It
+will also be added to the perspective-map with the prefix held in
+=persp-topics-persp-keymap-prefix-key=.
+
+If the =persp-topic-persp-keymap-prefix-key= is nil and
+=persp-topics-bind-keys-to-perspective-map= is non-nil the key map will be
+blended directly into the =perspective-map=.
 
 ** Template helper Functions
 

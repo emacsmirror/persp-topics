@@ -820,10 +820,14 @@ The odd function - doesn't use perspectives. It just spawns templates.
 This function allows any template to be run in the current @samp{default-directory}.
 @end itemize
 
-All of these functions and couple of perspective functions are available
-in the @samp{persp-topics-map} which will be on the prefix key defined by
-@samp{persp-topics-prefix-key}  when set. It will also be added to the
-perspective-map with the prefix held in @samp{persp-topics-persp-keymap-prefix-key}.
+All of these functions are available in the @samp{persp-topics-map} which will
+be on the prefix key defined by @samp{persp-topics-prefix-key} when set. It
+will also be added to the perspective-map with the prefix held in
+@samp{persp-topics-persp-keymap-prefix-key}.
+
+If the @samp{persp-topic-persp-keymap-prefix-key} is nil and
+@samp{persp-topics-bind-keys-to-perspective-map} is non-nil the key map will be
+blended directly into the @samp{perspective-map}.
 
 @node Template helper Functions
 @section Template helper Functions
