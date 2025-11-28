@@ -37,7 +37,7 @@ Sometimes I want to run something in the shell. Or split some
 windows between Org and something else.
 
 Running Mu4e, or splitting a frame 4 ways for 4 different ERC channels
-is also pretty normal.  
+is also pretty normal.
 
 Persp topics is a very simple solution to all of these things. It's not
 fancy, and its simplicity certainly makes it open to uses beyond
@@ -611,7 +611,7 @@ already open simply does a =persp-switch=.
 
 |Grid-select can be found [[https://codeberg,org/ZeniesQis/grid-select][here]].
 
-** The functions to Use.
+** The Persp-Topics Keymap
 
 There are a growing number of functions related to perspectives here.
 The primary ones have to do with creating Persp Topics.
@@ -620,15 +620,24 @@ the others. So it's possible to access all functionality here with just
 =persp-topics-persp-switch=.
 
 - =persp-topics-select-and-go=   Select a topic and create or go to it.
+- =persp-topics-select-by-group=   Select a topic by group and create or go to it.
 - =persp-topics-quick-topic=       Create a quick topic on the fly.
 - =persp-topics-persp-switch=    Switch perspectives plus all the other actions.
 - =persp-topics-persp-kill=          Kill a perspectives until cancel.
-
+- =persp-topics-kill-this=             Kill the current perspective.
+- =persp-topics-find-readme-org=  - Load the README in the current directory as an org file.
+- =persp-topics-select-template-and-spawn=  - spawn  template in the current perspective.
+  
 The odd function - doesn't use perspectives. It just spawns templates.
 - =persp-topics-select-template-and-spawn=
   This function allows any template to be run in the current =default-directory=.
 
-*** Template helpers
+All of these functions and couple of perspective functions are available
+in the =persp-topics-map= which will be on the prefix key defined by
+=persp-topics-prefix-key=  when set. It will also be added to the
+perspective-map with the prefix held in =persp-topics-persp-keymap-prefix-key=.
+
+** Template helper Functions
 
 These are functions that help in creating templates and doing the
 the things you want to create your perspectives.
@@ -637,10 +646,10 @@ the things you want to create your perspectives.
   converts the Md to Org on load.
 
 - =persp-topics-find-el=  - try to find the package .el file or another if not.
-  
+
 - =persp-topics-eshell=  - Creates an =eshell= session uniquely named after the
   perspective's number at the time of creation.
-  
+
 - =persp-topics-shell=  - Creates an =shell= session named after the perspective.
 
 

@@ -49,7 +49,8 @@ Persp Topics -- Topics for Emacs.
 * A quick Topic in a pinch.: A quick Topic in a pinch. 
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
-* The functions to Use.: The functions to Use. 
+* The Persp-Topics Keymap::
+* Template helper Functions::
 * Using Registers to jump to point.: Using Registers to jump to point. 
 * Display-buffer-alist::
 * Summary::
@@ -69,10 +70,6 @@ README, Markdown or Org
 Integrations
 
 * Dired integration.: Dired integration. 
-
-The functions to Use.
-
-* Template helpers::
 
 @end detailmenu
 @end menu
@@ -100,7 +97,8 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 * A quick Topic in a pinch.: A quick Topic in a pinch. 
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
-* The functions to Use.: The functions to Use. 
+* The Persp-Topics Keymap::
+* Template helper Functions::
 * Using Registers to jump to point.: Using Registers to jump to point. 
 * Display-buffer-alist::
 * Summary::
@@ -145,7 +143,7 @@ Sometimes I want to run something in the shell. Or split some
 windows between Org and something else.
 
 Running Mu4e, or splitting a frame 4 ways for 4 different ERC channels
-is also pretty normal.  
+is also pretty normal.
 
 Persp topics is a very simple solution to all of these things. It's not
 fancy, and its simplicity certainly makes it open to uses beyond
@@ -787,8 +785,8 @@ already open simply does a @samp{persp-switch}.
 @item Grid-select can be found @uref{https://codeberg,org/ZeniesQis/grid-select, here}.
 @end multitable
 
-@node The functions to Use
-@section The functions to Use.
+@node The Persp-Topics Keymap
+@section The Persp-Topics Keymap
 
 There are a growing number of functions related to perspectives here.
 The primary ones have to do with creating Persp Topics.
@@ -800,11 +798,19 @@ the others. So it's possible to access all functionality here with just
 @item
 @samp{persp-topics-select-and-go}   Select a topic and create or go to it.
 @item
+@samp{persp-topics-select-by-group}   Select a topic by group and create or go to it.
+@item
 @samp{persp-topics-quick-topic}       Create a quick topic on the fly.
 @item
 @samp{persp-topics-persp-switch}    Switch perspectives plus all the other actions.
 @item
 @samp{persp-topics-persp-kill}          Kill a perspectives until cancel.
+@item
+@samp{persp-topics-kill-this}             Kill the current perspective.
+@item
+@samp{persp-topics-find-readme-org}  - Load the README in the current directory as an org file.
+@item
+@samp{persp-topics-select-template-and-spawn}  - spawn  template in the current perspective.
 @end itemize
 
 The odd function - doesn't use perspectives. It just spawns templates.
@@ -814,12 +820,13 @@ The odd function - doesn't use perspectives. It just spawns templates.
 This function allows any template to be run in the current @samp{default-directory}.
 @end itemize
 
-@menu
-* Template helpers::
-@end menu
+All of these functions and couple of perspective functions are available
+in the @samp{persp-topics-map} which will be on the prefix key defined by
+@samp{persp-topics-prefix-key}  when set. It will also be added to the
+perspective-map with the prefix held in @samp{persp-topics-persp-keymap-prefix-key}.
 
-@node Template helpers
-@subsection Template helpers
+@node Template helper Functions
+@section Template helper Functions
 
 These are functions that help in creating templates and doing the
 the things you want to create your perspectives.

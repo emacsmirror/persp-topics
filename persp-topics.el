@@ -236,6 +236,32 @@ If nil, the `grid-select' default is used.")
 (defvar persp-topics-ps-empty-face 'grid-select-empty-face4
   "The font for the empty cells in the `persp-switch' select grid.")
 
+(defvar persp-topics-prefix-key "C-c C-d"
+  "Prefix key for `persp-topics' keymap.")
+
+(defvar persp-topics-persp-keymap-prefix-key "t"
+  "Prefix key to put the `persp-topics' keymap in the `perspective-map'.")
+
+(defvar-keymap persp-topics-map
+  :doc "A keymap of Persp-topics actions."
+  :name "Persp-Topics"
+  "s" #'persp-topics-persp-switch
+  "t" #'persp-topics-select-and-go
+  "g" #'persp-topics-select-by-group
+  "c" #'persp-topics-persp-kill
+  "k" #'persp-topics-persp-kill-this
+  "r" #'persp-topics-find-readme-org
+  "q" #'persp-topics-quick-topic
+  "S" #'persp-topics-select-template-and-spawn
+  "l" #'persp-switch-last)
+
+(when persp-topics-persp-keymap-prefix-key
+  (define-key 'perspective-map
+    (kbd persp-topics-persp-keymap-prefix-key) persp-topics-map))
+
+(when persp-topics-prefix-key
+  (global-set-key (kbd persp-topics-prefix-key) persp-topics-map))
+
 (defvar persp-topics
   '(((:name . "test-with-template")
      (:dir . "~/play")
@@ -435,6 +461,10 @@ Finally, do `persp-topics-quick-topic' using the name and directory."
 ;; Interactive functions.
 ;;-----------------------------------------------------------
 
+(defun persp-topics-persp-kill-this ()
+  "Kill the current perspective."
+  (persp-kill (persp-current-name)))
+
 (defun persp-topics-select-and-go (&optional group-name all)
   "Select and go by GROUP-NAME, or the full-list.
 If true ALL will display both active and inactive topics
@@ -453,6 +483,11 @@ over-riding the setting of `persp-topics-show-only-inactive'."
     (if select-by-group
         (persp-topics-select-group names)
       (persp-topics--select-and-go names))))
+
+(defun persp-topics-select-by-group ()
+  "Select and go directly by groups."
+  (interactive)
+  (persp-topics-select-group (persp-topics-group-names)))
 
 (defun persp-topics-select-group (names)
   "Select a topic group of NAMES.
@@ -551,7 +586,6 @@ It only spawns the items in the template where ever you are."
                 :current-face persp-topics-ts-current-face
                 :empty-face persp-topics-ts-empty-face))
 
-
 ;;-------------------------------------------------------------------
 ;; Template helper functions.
 ;;-------------------------------------------------------------------
@@ -572,6 +606,14 @@ This requires `pandoc' to be installed on your system."
       (if is-org
           (find-file "README.org")
         (find-file "README.md")))))
+
+(defun persp-topics-find-readme-org (&optional wrap-preserve)
+  "A find readme that always loads readme files as org.
+If CONVERT and the file is markdown, and pandoc is installed,
+convert to org and load that instead.
+If WRAP-PRESERVE is t then do so."
+  (interactive)
+  (persp-topics-find-readme t wrap-preserve))
 
 (defun persp-topics-find-el ()
   "Find an el file in the current directory.
