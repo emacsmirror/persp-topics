@@ -277,7 +277,7 @@ If nil, the `grid-select' default is used.")
                  (:move-fn . windmove-right))
                 ((:fn . eshell)
                  (:split-fn . split-window-vertically))))))
-  
+
   "A list of perspective topics for the use of creating perspectives.")
 
 ;;-------------------------------------------------------------------
@@ -289,7 +289,7 @@ If nil, the `grid-select' default is used.")
      (:quick . t)
      (:spawn . (((:spawn-template . readme.org.md))
                 ((:spawn-template . dired-eshell-v)))))
-    
+
     ;; Reads either README.md or README.org.
     ;; Converts markdown to org on load.
     ;; Requires pandoc.
@@ -297,7 +297,7 @@ If nil, the `grid-select' default is used.")
      (:quick . t)
      (:spawn . (((:spawn-template . readme))
                 ((:spawn-template . dired-eshell-v)))))
-    
+
     ;; Find a README.md or README.org.
     ;; if markdown is found, convert it to org
     ;; on load. Does not create an org file.
@@ -315,7 +315,7 @@ If nil, the `grid-select' default is used.")
      (:spawn . (((:fn . persp-topics-find-el))
                 ((:spawn-template . readme))
                 ((:spawn-template . ielm-right)))))
-    
+
     ;; dired and eshell side-by-side.
     ((:name . dired-eshell)
      (:quick . t)
@@ -337,7 +337,7 @@ If nil, the `grid-select' default is used.")
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))) )
-    
+
     ;; This leaves the scratch buffer on the left
     ;; and splits dired and ielm on the right.
     ((:name . dired-ielm)
@@ -349,7 +349,7 @@ If nil, the `grid-select' default is used.")
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))) )
-    
+
     ;; split the window below with eshell above
     ;; and ielm below.
     ((:name . eshell-ielm-v)
@@ -361,7 +361,7 @@ If nil, the `grid-select' default is used.")
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))))
-    
+
     ((:name . dired-eshell-v)
      (:spawn . (((:fn . dired)
                  (:args . ".")
@@ -371,7 +371,7 @@ If nil, the `grid-select' default is used.")
                  (:split-fn . split-window-below)
                  (:move-fn . windmove-down))
                 ((:move-fn . windmove-up)))))
-    
+
     ;; splits the window right, opens ielm there
     ;; and then moves back.
     ((:name . ielm-right)
@@ -387,10 +387,10 @@ If nil, the `grid-select' default is used.")
      (:quick . t)
      (:spawn . ((:spawn-template . dired-eshell)
                 ((:fn . magit-status)))))
-    
+
     ((:name . Mu4e)
      (:spawn . (((:fn . mu4e)))))
-    
+
     ((:name . Mastodon)
      (:spawn . (((:fn . mastodon)
                  (:split-fn . split-window-right)))))
@@ -398,7 +398,7 @@ If nil, the `grid-select' default is used.")
     ((:name . Elfeed)
      (:spawn . (((:fn . elfeed)
                  (:split-fn . split-window-right)))))
-    
+
     ((:name . Play-Emms)
      (:spawn . (((:fn . emms-ext-start-music-daemon))
                 ((:fn . emms-browser)
@@ -406,7 +406,7 @@ If nil, the `grid-select' default is used.")
                 ((:fn . emms-playlist-mode-go)
                  (:split-fn . split-window-right))
                 ((:fn . emms-lock-queue)))))
-    
+
     ((:name . test)
      ( ((:shell . ls)
         (:args . "-lathp | head")
@@ -414,6 +414,9 @@ If nil, the `grid-select' default is used.")
 
   "A list of spawn templates for common window and applications.")
 
+;;------------------------------------------------------------
+;; For Dired
+;;------------------------------------------------------------
 
 (defun persp-topics-dired-quick-topic ()
   "In Dired, create a perspective using a Quick-topic.
@@ -436,7 +439,7 @@ Finally, do `persp-topics-quick-topic' using the name and directory."
          (topic (persp-topics-find :dir directory))
          (persp-name  (file-name-base directory))
          (is-persp (persp-topics-is-name-a-persp persp-name)))
-    
+
     (if topic
         (persp-topics-goto topic)
       (if is-persp
@@ -452,10 +455,21 @@ Finally, do `persp-topics-quick-topic' using the name and directory."
   "Prompt for a new perspective NAME, ensure it doesn't exist."
   (let ((new-name (read-no-blanks-input
                    "Enter Perspective Name: " name)))
-    
+
     (if (persp-topics-is-name-a-persp new-name)
         (persp-topics-get-unused-persp-name new-name)
       new-name)))
+
+;;------------------------------------------------------------
+;; Add an action to the persp-topics action list.
+;;-----------------------------------------------------------
+
+(defun persp-topics-ensure-action (action)
+  "Given an ACTION, ensure that it has an entry in the `persp-topics-action-list'.
+ACTION should be a cons with the menu item as the key and function as
+the value."
+  (setq persp-topics-action-list
+        (grid-select-ensure-action persp-topics-action-list action)))
 
 ;;-----------------------------------------------------------
 ;; Interactive functions.
@@ -473,13 +487,17 @@ over-riding the setting of `persp-topics-show-only-inactive'."
   (let* ((all (or all
                   (not persp-topics-show-only-inactive)))
          (names (cond
-                 (group-name (persp-topics-inactive-or-all (persp-topics-names-in-group group-name) all))
+                 (group-name (persp-topics-inactive-or-all
+                              (persp-topics-names-in-group group-name)
+                              all))
                  (persp-topics-select-by-group (persp-topics-group-names))
-                 (t (persp-topics-inactive-or-all (persp-topics-names persp-topics) all))))
-         
+                 (t (persp-topics-inactive-or-all
+                     (persp-topics-names persp-topics)
+                     all))))
+
          (select-by-group (and persp-topics-select-by-group
                                (not group-name))))
-    
+
     (if select-by-group
         (persp-topics-select-group names)
       (persp-topics--select-and-go names))))
@@ -515,7 +533,7 @@ Topic names."
                     (persp-topics-inactive-or-all
                      (persp-topics-names persp-topics)
                      all))))
-    
+
     (message "Select a Topic and go.")
     (grid-select  :items names
                   :action 'persp-topics-goto-named
@@ -600,7 +618,7 @@ This requires `pandoc' to be installed on your system."
   (let* ((is-md (f-file? "README.md"))
          (is-org (f-file? "README.org"))
          (convert-it (and is-md convert (not is-org))))
-    
+
     (if convert-it
         (persp-topics-find-file-md-as-org "README.md" wrap-preserve)
       (if is-org
@@ -713,7 +731,6 @@ The default is to increment by 1."
     (car (seq-filter (lambda (num) (equal name (nth num names)))
                      (persp-topics-range 0 count)))))
 
-
 ;;-------------------------------------------------------------------
 ;; Markdown conversion functions.
 ;;-------------------------------------------------------------------
@@ -743,7 +760,7 @@ same name, but with an .org extension."
          (extension (file-name-extension name))
          (base-name (file-name-base name))
          (new-name (format "%s.org" base-name)))
-    
+
     (if (equal extension "md")
         (progn
           (persp-topics-shell-command-on-buffer
@@ -768,17 +785,17 @@ If called interactively prompts for a file name.
 If file is not markdown the file is simply loaded.
 If the file is markdown but pandoc is not available then
 the file is loaded as markdown."
-  
+
   (interactive
    (list
     (read-file-name "File name:")))
 
   (let ((pandoc (executable-find "pandoc"))
         (markdown (equal (file-name-extension filename) "md")))
-    
+
     (if (not markdown)
         (find-file filename)
-      
+
       (if (not pandoc)
           (progn
             (message "Persp-Topics: Unable to convert %s without pandoc." filename)
@@ -801,7 +818,7 @@ This requires `pandoc' to be installed on your system."
    (list
     (read-file-name "Markdown file name:")
     (read-file-name "Org file name:")))
-  
+
   (let* ((pandoc (executable-find "pandoc"))
          (arg-format "pandoc -f markdown -t org %s -o %s %s")
          (wrap-lines (if wrap-lines
@@ -892,7 +909,7 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
   (let ((comp-fn (if (eq key :dir)
                      (persp-topics-match-dir-v-fn value)
                    (persp-topics-match-kv-fn key value))))
-    
+
     (thread-last (mapcar comp-fn persp-topics)
                  (delete nil)
                  car)))
@@ -989,7 +1006,7 @@ correct path."
           (generate-new-buffer-name
            (format "*%s*" (file-name-base dir))))
          (buffer (get-buffer-create buffer-name)))
-    
+
     (with-current-buffer buffer
       (cd dir)
       (persp-topics-spawn spawn-list))))
@@ -1013,7 +1030,7 @@ Do what you like the intention for their use is defined.
 
 Finally, based on the the values of :fn and :shell call the function
 with args or execute an async-shell command with args."
-  
+
   (let-alist spawn-entry
     (when .:prefix-fn (funcall .:prefix-fn))
     (when .:split-fn (funcall .:split-fn))
