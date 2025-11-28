@@ -239,8 +239,13 @@ If nil, the `grid-select' default is used.")
 (defvar persp-topics-prefix-key "C-c C-d"
   "Prefix key for `persp-topics' keymap.")
 
-(defvar persp-topics-persp-keymap-prefix-key "t"
+;; "t" is a good place to put the map if you go this route.
+(defvar persp-topics-persp-keymap-prefix-key nil ;;"t"
   "Prefix key to put the `persp-topics' keymap in the `perspective-map'.")
+
+(defvar persp-topics-bind-keys-to-perspective-map t
+  "If non-nil bind persp-topics functions directly into the `perspective-map'.
+Setting `persp-topics-persp-keymap-prefix-key' negates this choice.")
 
 (defvar-keymap persp-topics-map
   :doc "A keymap of Persp-topics actions."
@@ -252,8 +257,21 @@ If nil, the `grid-select' default is used.")
   "k" #'persp-topics-persp-kill-this
   "r" #'persp-topics-find-readme-org
   "q" #'persp-topics-quick-topic
-  "S" #'persp-topics-select-template-and-spawn
-  "l" #'persp-switch-last)
+  "S" #'persp-topics-select-template-and-spawn)
+
+;; Add the same functions directly into the perspective
+;; keymap function if prefix is not set, and bind-keys is.
+(if (and persp-topics-bind-keys-to-perspective-map
+         (not persp-topics-persp-keymap-prefix-key))
+    (bind-keys :map perspective-map
+      ("S" . persp-topics-persp-switch)
+      ("t" . persp-topics-select-and-go)
+      ("T" . persp-topics-select-by-group)
+      ("q" . persp-topics-quick-topic)
+      ("C" . persp-topics-persp-kill)
+      ("K" . persp-topics-persp-kill-this)
+      ("R" . persp-topics-find-readme-org)
+      ("C-t" . persp-topics-select-template-and-spawn)))
 
 (when persp-topics-persp-keymap-prefix-key
   (define-key 'perspective-map
