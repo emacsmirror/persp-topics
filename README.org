@@ -43,6 +43,24 @@ Persp topics is a very simple solution to all of these things. It's not
 fancy, and its simplicity certainly makes it open to uses beyond
 whatever I have imagined for it.
 
+** What it became.
+
+Persp-topics has become much more than I thought it would be. It makes
+it very easy to create desktops the way you want for specific tasks, and
+it can do so automatically in some cases. There is no need to define a
+topic for repositories, or for everything you might want to do. A
+generic topic definition is often all you might need or want. With the
+Rrepo-pt package topics can be assigned based on the repository type.
+and a menu of installed repositories is provided to use them.
+
+Topics can be used without creating a perspective, simply running them
+in the buffer you are in. This is how I create my initial screen when
+Emacs starts up.
+
+I can spawn a topic from Dired on a directory I'd like to work in. The
+possibilities are endless and I'm certain I haven't thought of all the
+ways it can be used.
+
 ** What is a topic ?
 
 Each topic has a name, path and list of spawn items. A spawn item is
@@ -190,6 +208,15 @@ the Dired buffer to start, and this does that.
              (:split-fn . split-window-right))
             ((:fn . emms-lock-queue)))))
 
+         ((:name . startup-gnu-rrepo)
+           (:spawn . (((:fn . persp-topics-gnu-splash))
+                            ((:split-fn . split-window-right))
+                            ((:fn . rrepo-installed-list)))))
+
+         ((:name . startup-dash-rrepo)
+           (:spawn . (((:fn . dashboard-startup))
+                            ((:split-fn . split-window-right))
+                            ((:fn . rrepo-installed-list))))))
 #+end_src
 
 ** Spawn templates in spawn templates
@@ -239,6 +266,21 @@ appearance in the =Quick-Perspective= menu.
                  (:args . t)))))
   #+end_src
 
+** Spawn templates without perspective
+
+Spawn templates are powerful and I can see wanting to use them to
+do things besides make new perspectives. There is a function to do just that.
+=persp-topics-spawn-template-no-persp= takes a template name and optional directory.
+This is how the startup templates are used. Adding this function to the =emacs-startup-hook=
+allows you to do any initial setup you might want to do.
+
+#+begin_src elisp
+(add-hook 'emacs-startup-hook
+               #'(lambda () (persp-topics-spawn-template-no-persp
+                             'startup-gnu-rrepo)))
+#+end_src
+
+
 ** README, Markdown or Org
 
 This has been a point of pain. The templates helped this problem but not
@@ -271,7 +313,8 @@ They are all interactive, so they are generally useful I think.
  - =persp-topics-hell-command-on-buffer= - because I needed it above.
  - =persp-topics-find-file-md-as-org= - Does the work for find-readme.
  - =persp-topics-md->org=   - converts files. - I started here.
-
+ - persp-topics-gnu-splash - calls the correct startup screen for gui or term.
+   
 The result of all that is this new template that loads readme files
 whether they are markdown or org and it displays them all in the beauty
 that is Org if that is what you want.
@@ -588,7 +631,6 @@ Heres a =general-define-key= to add Quick-topic to the Dired mode keymap.
             "C-c C-p"  'persp-topics-dired-quick-topic)
 
 (setq persp-topics-dired-ask-before-switching nil)
-
  #+end_src
 
 ** Selecting a Topic.
@@ -656,6 +698,7 @@ the things you want to create your perspectives.
 
 - =persp-topics-shell=  - Creates an =shell= session named after the perspective.
 
+- =persp-topics-gnu-splash= - figures out which way to display the gnu startup display.
 
 ** Using Registers to jump to point.
 

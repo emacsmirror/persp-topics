@@ -36,7 +36,7 @@
 ;; defined them. As long as the persp is alive it will just go back to
 ;; it. If you kill the persp then it will be recreated the next time
 ;; you ask for it.
-;; 
+;;
 ;; This automates the creation of perpsectives a little bit. I had a few
 ;; generic functions I would use, but there was a litter of variants.
 ;; This replaces the need to create new functions, and makes them easier
@@ -72,7 +72,7 @@
 ;; I didn't worry about it. So far all I want them for is to do a
 ;; find-file or Dired which is just a single string argument.
 ;;
-;; 
+;;
 ;; There might be a better design for this, but this was easy. I like
 ;; the readability of the keywords which make it clear what everything
 ;; is supposed to be doing.
@@ -105,7 +105,7 @@
 ;; ability to find a README.md or .org and load them as wished.
 ;; I wished for markdown files to be loaded as Org files. So that works.
 ;; Along the way a few other useful functions fell out.
-;; 
+;;
 ;; - find-readme - for the templates.
 ;; - md-buffer->org - Because I could.
 ;; - md-region->org - Because it was easy after buffer->org.
@@ -294,7 +294,9 @@ Setting `persp-topics-persp-keymap-prefix-key' negates this choice.")
                  (:split-fn . split-window-horizontally)
                  (:move-fn . windmove-right))
                 ((:fn . eshell)
-                 (:split-fn . split-window-vertically))))))
+                 (:split-fn . split-window-vertically)))))
+
+    )
 
   "A list of perspective topics for the use of creating perspectives.")
 
@@ -303,7 +305,19 @@ Setting `persp-topics-persp-keymap-prefix-key' negates this choice.")
 ;;-------------------------------------------------------------------
 
 (defvar persp-topics-spawn-templates
-  '(((:name . readme.org.md-dired)
+  '(((:name . startup-gnu-rrepo)
+     (:quick . nil)
+     (:spawn . (((:fn . persp-topics-gnu-splash))
+                ((:split-fn . split-window-right))
+                ((:fn . rrepo-installed-list)))))
+
+    ((:name . startup-dash-rrepo)
+     (:quick . nil)
+     (:spawn . (((:fn . dashboard-startup))
+                ((:split-fn . split-window-right))
+                ((:fn . rrepo-installed-list)))))
+
+    ((:name . readme.org.md-dired)
      (:quick . t)
      (:spawn . (((:spawn-template . readme.org.md))
                 ((:spawn-template . dired-eshell-v)))))
@@ -425,12 +439,25 @@ Setting `persp-topics-persp-keymap-prefix-key' negates this choice.")
                  (:split-fn . split-window-right))
                 ((:fn . emms-lock-queue)))))
 
+    ((:name . startup-gnu-rrepo)
+     (:quick . nil)
+     (:spawn . (((:fn . fancy-startup-screen))
+                ((:split-fn . split-window-right))
+                ((:fn . rrepo-installed-list)))))
+
+    ((:name . startup-dash-rrepo)
+     (:quick . nil)
+     (:spawn . (((:fn . dashboard-startup))
+                ((:split-fn . split-window-right))
+                ((:fn . rrepo-installed-list)))))
+
     ((:name . test)
      ( ((:shell . ls)
         (:args . "-lathp | head")
         (:spawn-template . dired-eshell-v)))))
 
   "A list of spawn templates for common window and applications.")
+
 
 ;;------------------------------------------------------------
 ;; For Dired
@@ -625,6 +652,16 @@ It only spawns the items in the template where ever you are."
 ;;-------------------------------------------------------------------
 ;; Template helper functions.
 ;;-------------------------------------------------------------------
+
+(defun persp-topics-gnu-splash ()
+  "Determine which gnu splash screen to display and display it.
+Uses `normal-splash-screen' for non gui Emacs and `fancy-startup-screen'
+otherwise."
+  (if (not (get-buffer "*GNU Emacs*"))
+      (if (use-fancy-splash-screens-p)
+      	  (fancy-startup-screen)
+        (normal-splash-screen t))))
+
 (defun persp-topics-find-readme (&optional convert wrap-preserve)
   "Try to find a readme file.
 if CONVERT and the file is markdown, and pandoc is installed,
@@ -898,11 +935,35 @@ Use the given NAME and DIR and TEMPLATE-NAME to create a perspective."
                car
                (alist-get :spawn)))
 
-;; (defun persp-topics-spawn-template (template-name &optional dir)
-;;   "Spawn a topic template with TEMPLATE-NAME in DIR.
-;; If DIR is not provided the `default-directory' is used."
-;;   (let ((dir (dir default-directory)))
-;;     (persp-topics-spawn-in-dir (persp-topics-get-template template-name) dir)))
+(defun persp-topics-spawn-template-no-persp (template-name &optional dir)
+  "Spawn a topic with TEMPLATE-NAME in DIR.
+
+Prompts for a template name if used interactively.
+
+Does not create a perspective. This can be used
+for the initial opening display in Emacs for instance.
+
+If DIR is not provided or defined in the topic,
+the `default-directory' is used."
+  (interactive
+   (list
+    (completing-read "Template: " (persp-topics-template-names))
+    (read-directory-name "Directory: " default-directory)))
+
+  (let ((spawn-list (persp-topics-get-spawn-template template-name)))
+
+    (if (not spawn-list)
+        (message "Persp-topics-spawn-topic-no-persp; Spawn template Name: %s not found."
+                 template-name)
+
+      (let ((dir (or dir
+                     default-directory)))
+
+        ;; change the default directory for current buffer The current
+        ;; buffer should be this perspective's Scratch buffer.
+        (cd dir)
+        ;; spawn the things.
+        (persp-topics-spawn-in-dir spawn-list dir)))))
 
 ;;-----------------------------------------------------------
 ;; Helpers
