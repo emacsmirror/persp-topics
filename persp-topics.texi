@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
+@author Erica Lina Qi
 @end titlepage
 
 @contents
@@ -35,9 +35,11 @@ Persp Topics -- Topics for Emacs.
 * Inspired by Xmonad::
 * My itch to be scratched::
 * What I wanted.: What I wanted. 
+* What it became.: What it became. 
 * What is a topic ?::
 * Spawn templates in spawn templates::
-* README, Markdown or Org: README Markdown or Org. 
+* Spawn templates without perspective::
+* README@comma{} Markdown or Org: README Markdown or Org. 
 * Some topic configurations::
 * Getting started::
 * A few settings.: A few settings. 
@@ -45,7 +47,7 @@ Persp Topics -- Topics for Emacs.
 * Perspective Switch::
 * More action menus.: More action menus. 
 * Font Faces::
-* Simple tool, simple code.|: Simple tool simple code|. 
+* Simple tool@comma{} simple code.|: Simple tool simple code|. 
 * A quick Topic in a pinch.: A quick Topic in a pinch. 
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
@@ -63,7 +65,7 @@ What is a topic ?
 * Spawn Templates::
 * An example or two.: An example or two. 
 
-README, Markdown or Org
+README@comma{} Markdown or Org
 
 * Pandoc::
 
@@ -83,9 +85,11 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 * Inspired by Xmonad::
 * My itch to be scratched::
 * What I wanted.: What I wanted. 
+* What it became.: What it became. 
 * What is a topic ?::
 * Spawn templates in spawn templates::
-* README, Markdown or Org: README Markdown or Org. 
+* Spawn templates without perspective::
+* README@comma{} Markdown or Org: README Markdown or Org. 
 * Some topic configurations::
 * Getting started::
 * A few settings.: A few settings. 
@@ -93,7 +97,7 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 * Perspective Switch::
 * More action menus.: More action menus. 
 * Font Faces::
-* Simple tool, simple code.|: Simple tool simple code|. 
+* Simple tool@comma{} simple code.|: Simple tool simple code|. 
 * A quick Topic in a pinch.: A quick Topic in a pinch. 
 * Integrations::
 * Selecting a Topic.: Selecting a Topic. 
@@ -108,13 +112,13 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 @node Inspired by Xmonad
 @section Inspired by Xmonad
 
-An Xmonad TopicSpace is a desktop definition. It has a name, a working
+An Xmonad TopicSpace is a desktop definition. It has a name@comma{} a working
 directory and a list of things that should be run there. The first time
-you go to that desktop everything magically starts up. From then on, you
-get there the same way, but if the desktop is not empty, nothing new
+you go to that desktop everything magically starts up. From then on@comma{} you
+get there the same way@comma{} but if the desktop is not empty@comma{} nothing new
 happens.
 
-Persp-Topics are similar. They don't exist until you ask for them,
+Persp-Topics are similar. They don't exist until you ask for them@comma{}
 when you do they start-up and configure themselves as you've
 defined them. As long as the perspective is alive choosing the topic again
 will just go back to it. If you kill the perspective then it will be recreated
@@ -124,37 +128,56 @@ the next time you ask for it.
 @section My itch to be scratched
 
 Persp Topics automates the creation of perpsectives. I had
-a few generic functions I would use, but there was a litter of variants.
-It wasn't difficult, is was a bit messy. Some tiny change here or there
+a few generic functions I would use@comma{} but there was a litter of variants.
+It wasn't difficult@comma{} is was a bit messy. Some tiny change here or there
 to reuse what was practically an exact copy of the same function
-somewhere else. They slowly evolved to be more generic, but still, too
+somewhere else. They slowly evolved to be more generic@comma{} but still@comma{} too
 many functions nearly all alike!
 
-Topics replaces the need to create new functions, and makes the
+Topics replaces the need to create new functions@comma{} and makes the
 creation and modifications of perspectives easier to manage.
 
 @node What I wanted
 @section What I wanted.
 
-Mostly all I ever wanted was to split some windows, open a file or two,
-run dired, eshell, or ielm or start up some other Repl. I wanted these things
+Mostly all I ever wanted was to split some windows@comma{} open a file or two@comma{}
+run dired@comma{} eshell@comma{} or ielm or start up some other Repl. I wanted these things
 to all happen in the directory I've chosen for my working directory.
 Sometimes I want to run something in the shell. Or split some
 windows between Org and something else.
 
-Running Mu4e, or splitting a frame 4 ways for 4 different ERC channels
+Running Mu4e@comma{} or splitting a frame 4 ways for 4 different ERC channels
 is also pretty normal.
 
 Persp topics is a very simple solution to all of these things. It's not
-fancy, and its simplicity certainly makes it open to uses beyond
+fancy@comma{} and its simplicity certainly makes it open to uses beyond
 whatever I have imagined for it.
+
+@node What it became
+@section What it became.
+
+Persp-topics has become much more than I thought it would be. It makes
+it very easy to create desktops the way you want for specific tasks@comma{} and
+it can do so automatically in some cases. There is no need to define a
+topic for repositories@comma{} or for everything you might want to do. A
+generic topic definition is often all you might need or want. With the
+Rrepo-pt package topics can be assigned based on the repository type.
+and a menu of installed repositories is provided to use them.
+
+Topics can be used without creating a perspective@comma{} simply running them
+in the buffer you are in. This is how I create my initial screen when
+Emacs starts up.
+
+I can spawn a topic from Dired on a directory I'd like to work in. The
+possibilities are endless and I'm certain I haven't thought of all the
+ways it can be used.
 
 @node What is a topic ?
 @section What is a topic ?
 
-Each topic has a name, path and list of spawn items. A spawn item is
-a function or shell command, it's arguments, as well as 3 additional
-functions. A prefix function, a split function and a move function
+Each topic has a name@comma{} path and list of spawn items. A spawn item is
+a function or shell command@comma{} it's arguments@comma{} as well as 3 additional
+functions. A prefix function@comma{} a split function and a move function
 which occur in that order before the actual spawn @samp{:fn} or @samp{:shell} function
 is called with any arguments it is given.  A spawn entry can also
 have a @samp{:spawn-template}.
@@ -187,12 +210,12 @@ is  cons. The keywords that will be recognized are the following.
 
 @strong{Note:} Well chosen names and group names can significantly impact quick
 selection.  My groups all start with capitol letters.  I try to keep the letters unique.
-The choice is yours,  names make a difference. Give them thought.
+The choice is yours@comma{}  names make a difference. Give them thought.
 Make your topics and perspectives easy to select.
 
 The group keyword is for categorization. Topics can be selected by their
-group. If @samp{persp-topics-select-by-group} is turned on, When choosing topic
-a group selection will appear first, allowing the choice of a group or
+group. If @samp{persp-topics-select-by-group} is turned on@comma{} When choosing topic
+a group selection will appear first@comma{} allowing the choice of a group or
 @strong{ALL@!}. Topics without a group will only appear in the @strong{All!} selection.
 
 Whether you get a select by group is determined in the variable
@@ -200,10 +223,10 @@ Whether you get a select by group is determined in the variable
 
 The @strong{:spawn-template} keyword is the name of a spawn template to spawn.
 
-The @strong{:spawn} key is the spawn list, The spawn list is a list of spawn items which
+The @strong{:spawn} key is the spawn list@comma{} The spawn list is a list of spawn items which
 have their own keywords.
 
-It usually makes sense to use @samp{:spawn} a the topic level, and then have a list
+It usually makes sense to use @samp{:spawn} a the topic level@comma{} and then have a list
 of @samp{:spawn-templates:} mixed with other things.
 
 @node Spawn Entry keywords
@@ -234,14 +257,14 @@ Function or Shell.
 @samp{:spawn-template}   The name of a spawn template to spawn.
 @end itemize
 
-There can only be a @samp{:fn} or a @samp{:shell}, mostly because there is only one @samp{:args}.
+There can only be a @samp{:fn} or a @samp{:shell}@comma{} mostly because there is only one @samp{:args}.
 
 @node Spawn Templates
 @subsection Spawn Templates
 
 The spawn section of many configurations is exactly the same. For Elisp
-projects I mostly want to load the readme, a file,  and an @samp{ielm} buffer. For
-an Emacs config, I want @samp{Dired} and @samp{README.org}.
+projects I mostly want to load the readme@comma{} a file@comma{}  and an @samp{ielm} buffer. For
+an Emacs config@comma{} I want @samp{Dired} and @samp{README.org}.
 
 A spawn template is just a list of spawn entries and a name.
 
@@ -251,7 +274,7 @@ Spawn template keywords:
 @item
 @samp{:name}    The name of the template.
 @item
-@samp{:quick}    If true, the template will appear in the Quick topics selection.
+@samp{:quick}    If true@comma{} the template will appear in the Quick topics selection.
 @item
 @samp{:spawn}   A spawn list of spawn entries.
 @end itemize
@@ -260,11 +283,11 @@ Spawn template keywords:
 @subsection An example or two.
 
 Here are two examples of what a topic definition looks like.
-@samp{persp-topics} is just a list, and you can put whatever definitions you
+@samp{persp-topics} is just a list@comma{} and you can put whatever definitions you
 like in there. This is the default which is just a test topic to make
 sure things are working.
 
-The first uses a spawn-template, the second is the original and more
+The first uses a spawn-template@comma{} the second is the original and more
 explicit way of defining a topic. Both topics do the same thing.
 
 @lisp
@@ -298,7 +321,7 @@ one used in the @samp{test} topic above. There are a few templates similar to
 My @samp{Play Emms} template is a nice example of some of the things that can
 be easily done. Notice the @samp{dired-eshell-v} template has a last spawn
 entry that moves back up to the Dired buffer. I always wanted to be in
-the Dired buffer to start, and this does that.
+the Dired buffer to start@comma{} and this does that.
 
 @lisp
 
@@ -332,6 +355,15 @@ the Dired buffer to start, and this does that.
              (:split-fn . split-window-right))
             ((:fn . emms-lock-queue)))))
 
+         ((:name . startup-gnu-rrepo)
+           (:spawn . (((:fn . persp-topics-gnu-splash))
+                            ((:split-fn . split-window-right))
+                            ((:fn . rrepo-installed-list)))))
+
+         ((:name . startup-dash-rrepo)
+           (:spawn . (((:fn . dashboard-startup))
+                            ((:split-fn . split-window-right))
+                            ((:fn . rrepo-installed-list))))))
 @end lisp
 
 @node Spawn templates in spawn templates
@@ -374,7 +406,7 @@ appearance in the @samp{Quick-Perspective} menu.
                 ((:move-fn . windmove-up)))))
 
     ;; Find a README.md or README.org.
-    ;; if markdown is found, convert it to org
+    ;; if markdown is found@comma{} convert it to org
     ;; on load. Does not create an org file.
     ((:name . readme)
      (:quick . t)
@@ -382,8 +414,23 @@ appearance in the @samp{Quick-Perspective} menu.
                  (:args . t)))))
 @end lisp
 
+@node Spawn templates without perspective
+@section Spawn templates without perspective
+
+Spawn templates are powerful and I can see wanting to use them to
+do things besides make new perspectives. There is a function to do just that.
+@samp{persp-topics-spawn-template-no-persp} takes a template name and optional directory.
+This is how the startup templates are used. Adding this function to the @samp{emacs-startup-hook}
+allows you to do any initial setup you might want to do.
+
+@lisp
+(add-hook 'emacs-startup-hook
+               #'(lambda () (persp-topics-spawn-template-no-persp
+                             'startup-gnu-rrepo)))
+@end lisp
+
 @node README Markdown or Org
-@section README, Markdown or Org
+@section README@comma{} Markdown or Org
 
 This has been a point of pain. The templates helped this problem but not
 enough. The right template for a README.org or README.md still needed be
@@ -398,7 +445,7 @@ desireable.
 @node Pandoc
 @subsection Pandoc
 
-@uref{https://pandoc.org, Pandoc} can, and did, solve this problem.
+@uref{https://pandoc.org, Pandoc} can@comma{} and did@comma{} solve this problem.
 
 Persp-topics simply loads the converted org directly into
 a buffer. There is no Org file.  But along the way I created some
@@ -407,12 +454,12 @@ very useful markdown to org conversion functions.
 The nice part is that there only really needs to be one @samp{readme} template
 and choosing the right one is no longer a problem.
 
-There is a function to convert a buffer, another a region, They are
-practically the same thing. There is another to convert one file to another,
+There is a function to convert a buffer@comma{} another a region@comma{} They are
+practically the same thing. There is another to convert one file to another@comma{}
 and also the one that converts on load. which is used by the
 @samp{persp-topics-find-readme} function used in the templates.
 
-They are all interactive, so they are generally useful I think.
+They are all interactive@comma{} so they are generally useful I think.
 
 @itemize
 @item
@@ -427,6 +474,8 @@ They are all interactive, so they are generally useful I think.
 @samp{persp-topics-find-file-md-as-org} - Does the work for find-readme.
 @item
 @samp{persp-topics-md->org}   - converts files. - I started here.
+@item
+persp-topics-gnu-splash - calls the correct startup screen for gui or term.
 @end itemize
 
 The result of all that is this new template that loads readme files
@@ -443,7 +492,7 @@ that is Org if that is what you want.
             ((:spawn-template . dired-eshell-v)))))
 
 ;; Find a README.md or README.org.
-;; if markdown is found, convert it to org
+;; if markdown is found@comma{} convert it to org
 ;; on load. Does not create an org file.
 ((:name . readme)
  (:quick . t)
@@ -459,11 +508,11 @@ that is Org if that is what you want.
 @section Some topic configurations
 
 Templates are set in the variable @samp{persp-topics-spawn-templates}. There
-are several templates already defined, mostly copied from the more
+are several templates already defined@comma{} mostly copied from the more
 generic parts of my original topic definitions.
 
 Topics are set in the @samp{persp-topics} variable. Here are some of mine.
-Composable, recursive spawn-templates have simplified these a lot. There
+Composable@comma{} recursive spawn-templates have simplified these a lot. There
 isn't much to see.
 
 @lisp
@@ -506,17 +555,17 @@ isn't much to see.
 @node Getting started
 @section Getting started
 
-To start, put persp-topics in your load-path. You've already seen what
-topics and spawn templates look like, now you can make your own.
+To start@comma{} put persp-topics in your load-path. You've already seen what
+topics and spawn templates look like@comma{} now you can make your own.
 
 If you want to keep the default spawn templates just append them to your
 own so your @strong{Quick!} templates show up first in the selection in the
 @strong{Quick!} selection list. There are 3 different font face settings which you
-may also wish to adjust by choosing other Faces for persp-topics,
+may also wish to adjust by choosing other Faces for persp-topics@comma{}
 persp-switch and persp-switch-warning which is for the
 @samp{persp-topics-persp-kill} grid-select.
 
-Define some topics and put them in @samp{persp-topics}, They can be however you
+Define some topics and put them in @samp{persp-topics}@comma{} They can be however you
 like. Use or make some templates as you go. Append the built-in
 templates to your new ones so you don't lose them.
 
@@ -558,10 +607,10 @@ typing [Return].
 
 Another setting @samp{persp-topics-show-only-inactive} causes the select topics
 list to shrink as more topic perspectives become active. This isn't
-necessary, as selecting an active topic just switches to that
+necessary@comma{} as selecting an active topic just switches to that
 perspective.
 
-Auto-select values should be nil, 0 or 1 as they are essentially over-rides
+Auto-select values should be nil@comma{} 0 or 1 as they are essentially over-rides
 to to the @samp{grid-select} default.
 
 If you wish to have a first topic selection of topic groups you will want to
@@ -694,17 +743,17 @@ Create your own faces and set them here.
 @end lisp
 
 @node Simple tool simple code|
-@section Simple tool, simple code.|
+@section Simple tool@comma{} simple code.|
 
 This is a really simple tool. It could be combined with fancier things.
 if you want. I like that it is simple. There is nothing to manage
-other than the topic entries, and they do all I need so I don't need
+other than the topic entries@comma{} and they do all I need so I don't need
 to write code for each new topic I dream up.
 
 Arguments are not fancy for a shell command it's just a string of
 whatever you want. The example above actually does a pipe into a head
 with no problems. For elisp functions it splits the args and does an apply.
-Single, non-string, args like @strong{t} are turned into  list.
+Single@comma{} non-string@comma{} args like @strong{t} are turned into  list.
 
 @node A quick Topic in a pinch
 @section A quick Topic in a pinch.
@@ -712,11 +761,11 @@ Single, non-string, args like @strong{t} are turned into  list.
 Frequently you just want a new perspective on a directory and
 you want a dired on the directory and a find-file on the readme if
 there is one.  In the list of topic choices there is always a choice
-called @samp{Quick}.  Choosing Quick will allow you to specify a name,
+called @samp{Quick}.  Choosing Quick will allow you to specify a name@comma{}
 a directory and to choose a spawn template.
 
 This allows you to easily get a perspective on the @strong{git clone} you
-just did, or do some other thing, while keeping your perspectives
+just did@comma{} or do some other thing@comma{} while keeping your perspectives
 organized.
 
 @node Integrations
@@ -736,19 +785,19 @@ care of the homeless functions.
 
 The function @samp{persp-topics-dired-quick-topic} will find a topic or create
 one with quick topics based on the current file  or directory.
-If it can find a Topic definition for that directory it will go to it,
+If it can find a Topic definition for that directory it will go to it@comma{}
 or create it.  Otherwise it will use @samp{persp-topics-quick-topics}.
 
-If the visited file is a directory, that will be the name and path to
-the new perspective. If it is a file, it will ask if you want to use the
+If the visited file is a directory@comma{} that will be the name and path to
+the new perspective. If it is a file@comma{} it will ask if you want to use the
 @samp{current-directory} being visited by @samp{Dired}.  
 
 All that will be left is to choose a topic template.
 
 There is one setting for the behavior of this function. If it happens
 that the base name of the directory matches an existing perspective.
-persp-topics can switch to that perspective, or it can ask for a new
-name. If @samp{persp-topics-dired-ask-before-switching} is nil, it will just
+persp-topics can switch to that perspective@comma{} or it can ask for a new
+name. If @samp{persp-topics-dired-ask-before-switching} is nil@comma{} it will just
 quietly switch.
 
 Heres a @samp{general-define-key} to add Quick-topic to the Dired mode keymap.
@@ -759,7 +808,6 @@ Heres a @samp{general-define-key} to add Quick-topic to the Dired mode keymap.
             "C-c C-p"  'persp-topics-dired-quick-topic)
 
 (setq persp-topics-dired-ask-before-switching nil)
-
 @end lisp
 
 @node Selecting a Topic
@@ -768,21 +816,21 @@ Heres a @samp{general-define-key} to add Quick-topic to the Dired mode keymap.
 Choosing a topic is a simple grid select by name. The function
 @samp{persp-topics-select-and-go} uses another Xmonad inspired Emacs Package
 called @samp{grid-select}. There is an additional action @samp{Quick!} which allows
-the creation of quick topics as well, so creating a topic for the task
+the creation of quick topics as well@comma{} so creating a topic for the task
 at hand is always easy.
 
-The topics selection only shows inactive topics by default, but can show
+The topics selection only shows inactive topics by default@comma{} but can show
 all Topics by setting the variable @samp{persp-topics-show-only-inactive} to
 nil. In my experience once I've got a few perspectives I prefer using
 persp-switch to go where I want because it's smaller. I can always go to
 @samp{Topics!} if what I'm looking for isn't active yet. It's also nice that
 the Topics menu shrinks as you open your topics.
 
-If you do like using the full Topics selection, choosing one that is
+If you do like using the full Topics selection@comma{} choosing one that is
 already open simply does a @samp{persp-switch}.
 
 @multitable {aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
-@item Grid-select can be found @uref{https://codeberg,org/ZeniesQis/grid-select, here}.
+@item Grid-select can be found @uref{https://codeberg@comma{}org/ZeniesQis/grid-select, here}.
 @end multitable
 
 @node The Persp-Topics Keymap
@@ -849,6 +897,9 @@ perspective's number at the time of creation.
 
 @item
 @samp{persp-topics-shell}  - Creates an @samp{shell} session named after the perspective.
+
+@item
+@samp{persp-topics-gnu-splash} - figures out which way to display the gnu startup display.
 @end itemize
 
 @node Using Registers to jump to point
@@ -856,7 +907,7 @@ perspective's number at the time of creation.
 
 Saving and jumping to points is one of the fastest way to get around
 in your project.  But having markers in buffers which may be in other
-perspectives, by default will bring those buffers to your current
+perspectives@comma{} by default will bring those buffers to your current
 perspective.  It is much nicer to leave the buffers where they are
 and visit them in their perspective.  This function does that.
 
@@ -875,7 +926,7 @@ workspace.
 @section Display-buffer-alist
 
 I have found that using @samp{display-buffer-alist} goes a long way towards
-creating a nice workspace.  When I started this, I had almost nothing
+creating a nice workspace.  When I started this@comma{} I had almost nothing
 there. I have since added a lot of display rules. This broke all of the
 default @samp{persp-topics-templates} for me. Everything came out jumbled
 until I created my own templates which were much simpler than the
@@ -889,7 +940,7 @@ an empty @samp{display-buffer-alist}.
 
 I know there are other ways to do this. They always felt too complicated
 for me. I dont want to mess with registers or saving layouts or any
-other complicated system. This is simple, and the code just fell
+other complicated system. This is simple@comma{} and the code just fell
 together. I like that I don't need to remember anything about how to use
 it. It Just lets me choose what I'm doing and gives me what I want to do
 that.
@@ -897,17 +948,17 @@ that.
 Using it is a really nice experience and configuring it is easy too.
 
 Each spawn item has 4 possible functions and a spawn template.
-Originally, it was in recognition that most things wanted to split a window,
-move, and run something.
+Originally@comma{} it was in recognition that most things wanted to split a window@comma{}
+move@comma{} and run something.
 
 Of course you could write your own functions which do all
 sorts of things. The idea was just to simplify the specifications for
-perspectives and make it easy to select, create and manage them.
+perspectives and make it easy to select@comma{} create and manage them.
 
 @node Contributions accepted
 @section Contributions accepted.
 
-If you have ideas about how to make this better, or some code you'd like
+If you have ideas about how to make this better@comma{} or some code you'd like
 to contribute or templates to share I'm open to suggestions and new
 code. I hope this makes life easier and our code cleaner.
 

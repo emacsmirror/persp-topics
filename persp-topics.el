@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (perspective "2.20") (f "0.21.0"))
 ;; Keywords: workspace, convenience, frames
 ;; URL: https://codeberg.org/ZeniesQis/persp-topics.git
-;; Version: 0.2
+;; Version: 0.3
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
@@ -714,10 +714,12 @@ first .el file from the directory listing."
 If the marker is in a buffer in another perspective, instead of bringing
 the buffer to the current perspective go to the other perspective to
 visit the mark. DELETE indicates to delete the register."
+
   (interactive (list (register-read-with-preview
-		      "Jump to register: "
-		      #'register--jumpable-p)
-		     current-prefix-arg))
+                      "Jump to register: "
+                      #'register--jumpable-p)
+                     current-prefix-arg))
+
   (let* ((val (get-register register))
          (buffer (marker-buffer val))
          (persp (cdr (persp-buffer-in-other-p buffer))))
