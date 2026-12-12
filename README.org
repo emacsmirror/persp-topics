@@ -16,6 +16,14 @@ defined them. As long as the perspective is alive choosing the topic again
 will just go back to it. If you kill the perspective then it will be recreated
 the next time you ask for it.
 
+** Installation.
+
+Persp-topics is available from my =Zelpa= package archive.
+Follow the directions here at [[https://zeniesqis.codeberg.page/zelpa/][ZeniesQis.codeberg.page/zelpa]]
+to add it to your =package-archives-alist=.
+
+Then install as normal using =package-install=, =list-packages= or =use-package=.
+
 ** My itch to be scratched
 
 Persp Topics automates the creation of perpsectives. I had
@@ -117,8 +125,8 @@ This is also the order that everything happens when the entry is spawned.
 - =:args=      The arguments to give to the *:fn* or the *:shell*.
 - =:spawn-template=   The name of a spawn template to spawn.
 
-There can only be a =:fn= or a =:shell=, mostly because there is only one =:args=. 
-  
+There can only be a =:fn= or a =:shell=, mostly because there is only one =:args=.
+
 *** Spawn Templates
 
 The spawn section of many configurations is exactly the same. For Elisp
@@ -314,7 +322,7 @@ They are all interactive, so they are generally useful I think.
  - =persp-topics-find-file-md-as-org= - Does the work for find-readme.
  - =persp-topics-md->org=   - converts files. - I started here.
  - persp-topics-gnu-splash - calls the correct startup screen for gui or term.
-   
+
 The result of all that is this new template that loads readme files
 whether they are markdown or org and it displays them all in the beauty
 that is Org if that is what you want.
@@ -340,7 +348,7 @@ that is Org if that is what you want.
 ((:name . readme.org.md)
  (:spawn . (((:fn . persp-topics-find-readme)))))
 #+end_src
- 
+
 
 ** Some topic configurations
 
@@ -361,7 +369,7 @@ isn't much to see.
                     ((:fn . dired)
                      (:args . "."))
                     ((:spawn-template . ielm-right)))))
-        
+
         ((:name . "persp-topics")
          (:dir . "~/play/Elisp/persp-topics")
          (:group . Dev)
@@ -369,17 +377,17 @@ isn't much to see.
                     ((:fn . find-file)
                      (:args . "persp-topics.el"))
                     ((:spawn-template . ielm-right)))))
-               
+
         ((:name . "Mail")
          (:dir . "~/")
          (:group . Logiciels)
          (:spawn . (((:fn . mu4e)))))
-        
+
         ((:name . "Music")
          (:dir . "/home/Music")
          (:group . Logiciels)
          (:spawn-template . Play-Emms))
-        
+
         ((:name . "Xmonad")
          (:group . Sys)
          (:dir . "~/play/System/xmonad-setup")
@@ -494,7 +502,7 @@ Add this hook to the `persp-topics-post-create-hook'. or the
   (popper--find-buried-popups)
   (popper--update-popups))
 #+end_src
-          
+
 ** Perspective Switch
 
 There is a nice grid-select version of =persp-switch= called
@@ -613,7 +621,7 @@ or create it.  Otherwise it will use =persp-topics-quick-topics=.
 
 If the visited file is a directory, that will be the name and path to
 the new perspective. If it is a file, it will ask if you want to use the
-=current-directory= being visited by =Dired=.  
+=current-directory= being visited by =Dired=.
 
 All that will be left is to choose a topic template.
 
@@ -714,7 +722,7 @@ other perspectives and also keeps your perspectives well organized
 without extra buffers from other perspectives cluttering up your
 workspace.
 
-- =persp-topics-jump-to-register=  -  =jump-to-register= with perspectives.  
+- =persp-topics-jump-to-register=  -  =jump-to-register= with perspectives.
 
 ** Display-buffer-alist
 

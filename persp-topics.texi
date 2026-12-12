@@ -14,7 +14,7 @@
 @finalout
 @titlepage
 @title 
-@author Erica Lina Qi
+@author Erica Lina Qi (Zenie) <EricaLinaQi@@posteo.com>
 @end titlepage
 
 @contents
@@ -33,6 +33,7 @@
 Persp Topics -- Topics for Emacs.
 
 * Inspired by Xmonad::
+* Installation.: Installation. 
 * My itch to be scratched::
 * What I wanted.: What I wanted. 
 * What it became.: What it became. 
@@ -83,6 +84,7 @@ Persp topics is a convenience feature inspired by @uref{https://xmonad.github.io
 
 @menu
 * Inspired by Xmonad::
+* Installation.: Installation. 
 * My itch to be scratched::
 * What I wanted.: What I wanted. 
 * What it became.: What it became. 
@@ -123,6 +125,15 @@ when you do they start-up and configure themselves as you've
 defined them. As long as the perspective is alive choosing the topic again
 will just go back to it. If you kill the perspective then it will be recreated
 the next time you ask for it.
+
+@node Installation
+@section Installation.
+
+Persp-topics is available from my @samp{Zelpa} package archive.
+Follow the directions here at @uref{https://zeniesqis.codeberg.page/zelpa/, ZeniesQis.codeberg.page/zelpa}
+to add it to your @samp{package-archives-alist}.
+
+Then install as normal using @samp{package-install}@comma{} @samp{list-packages} or @samp{use-package}.
 
 @node My itch to be scratched
 @section My itch to be scratched
@@ -524,7 +535,7 @@ isn't much to see.
                     ((:fn . dired)
                      (:args . "."))
                     ((:spawn-template . ielm-right)))))
-        
+
         ((:name . "persp-topics")
          (:dir . "~/play/Elisp/persp-topics")
          (:group . Dev)
@@ -532,17 +543,17 @@ isn't much to see.
                     ((:fn . find-file)
                      (:args . "persp-topics.el"))
                     ((:spawn-template . ielm-right)))))
-               
+
         ((:name . "Mail")
          (:dir . "~/")
          (:group . Logiciels)
          (:spawn . (((:fn . mu4e)))))
-        
+
         ((:name . "Music")
          (:dir . "/home/Music")
          (:group . Logiciels)
          (:spawn-template . Play-Emms))
-        
+
         ((:name . "Xmonad")
          (:group . Sys)
          (:dir . "~/play/System/xmonad-setup")
@@ -790,7 +801,7 @@ or create it.  Otherwise it will use @samp{persp-topics-quick-topics}.
 
 If the visited file is a directory@comma{} that will be the name and path to
 the new perspective. If it is a file@comma{} it will ask if you want to use the
-@samp{current-directory} being visited by @samp{Dired}.  
+@samp{current-directory} being visited by @samp{Dired}.
 
 All that will be left is to choose a topic template.
 
@@ -919,7 +930,7 @@ workspace.
 
 @itemize
 @item
-@samp{persp-topics-jump-to-register}  -  @samp{jump-to-register} with perspectives.  
+@samp{persp-topics-jump-to-register}  -  @samp{jump-to-register} with perspectives.
 @end itemize
 
 @node Display-buffer-alist
