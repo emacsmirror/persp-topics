@@ -6,7 +6,7 @@
 ;; Package-Requires: ((emacs "29.1") (f "20241003.1131") (grid-select "0.9") (perspective "20261006.2017"))
 ;; Keywords: workspace, convenience, frames
 ;; URL: https://codeberg.org/ZeniesQis/persp-topics.git
-;; Version: v5
+;; Version: 0.5
 ;; SPDX-License-Identifier: GPL-2.0-or-later
 ;; Separator: -
 
